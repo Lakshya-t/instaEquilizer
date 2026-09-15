@@ -1,0 +1,30 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local PDKs, simulator work directories and generated runs
+.ciel/
+PDK/
+pdk/
+results/
+tmp/
+*.raw
+*.log
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Credentials
+.env
+*.pem
+*.key

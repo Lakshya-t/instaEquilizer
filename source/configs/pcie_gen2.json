@@ -1,0 +1,19 @@
+{
+  "data_rate_bps": 5000000000.0,
+  "ui_seconds": 2e-10,
+  "nyquist_hz": 2500000000.0,
+  "min_peaking_db": 3.0,
+  "target_peaking_db": 6.0,
+  "max_peaking_db": 12.0,
+  "min_peak_freq_hz": 1250000000.0,
+  "max_peak_freq_hz": 2500000000.0,
+  "target_gain_at_nyquist_db": 0.0,
+  "max_power_mw": 15.0,
+  "max_area_mm2": 0.05,
+  "max_hd3_db": -30.0,
+  "max_input_noise_vrms": 0.0015,
+  "min_eye_width_ui": 0.4,
+  "min_eye_height_v": 0.1,
+  "nominal_vdd": 1.2,
+  "output_load_farad": 2.5e-13
+}

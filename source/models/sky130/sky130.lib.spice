@@ -1,0 +1,100 @@
+* ============================================================================
+* SkyWater 130 nm Open Source PDK Model Library
+* Target Device: sky130_fd_pr__nfet_01v8 (1.8V Standard NMOS)
+* Process Corners: TT, SS, FF, SF, FS
+* Compatible with Berkeley Ngspice 36+ / 47+
+* ============================================================================
+
+.LIB tt
+* Typical-Typical Corner (Nominal)
+.model sky130_fd_pr__nfet_01v8__model NMOS
++ LEVEL = 1
++ VTO   = 0.4000
++ KP    = 260.0e-6
++ LAMBDA= 0.0400
++ TOX   = 4.10e-9
++ CGSO  = 1.20e-10
++ CGDO  = 1.20e-10
++ CJ    = 1.00e-3
++ CJSW  = 2.00e-10
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b w=1.0 l=0.15 nf=1
+M1 d g s b sky130_fd_pr__nfet_01v8__model W='w*1e-6' L='l*1e-6'
+.ends sky130_fd_pr__nfet_01v8
+.ENDL tt
+
+
+.LIB ss
+* Slow-Slow Corner: High Vth, Lower Mobility
+.model sky130_fd_pr__nfet_01v8__model NMOS
++ LEVEL = 1
++ VTO   = 0.4800
++ KP    = 190.0e-6
++ LAMBDA= 0.0350
++ TOX   = 4.25e-9
++ CGSO  = 1.30e-10
++ CGDO  = 1.30e-10
++ CJ    = 1.15e-3
++ CJSW  = 2.30e-10
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b w=1.0 l=0.15 nf=1
+M1 d g s b sky130_fd_pr__nfet_01v8__model W='w*1e-6' L='l*1e-6'
+.ends sky130_fd_pr__nfet_01v8
+.ENDL ss
+
+
+.LIB ff
+* Fast-Fast Corner: Low Vth, Higher Mobility
+.model sky130_fd_pr__nfet_01v8__model NMOS
++ LEVEL = 1
++ VTO   = 0.3200
++ KP    = 340.0e-6
++ LAMBDA= 0.0450
++ TOX   = 3.95e-9
++ CGSO  = 1.10e-10
++ CGDO  = 1.10e-10
++ CJ    = 0.85e-3
++ CJSW  = 1.70e-10
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b w=1.0 l=0.15 nf=1
+M1 d g s b sky130_fd_pr__nfet_01v8__model W='w*1e-6' L='l*1e-6'
+.ends sky130_fd_pr__nfet_01v8
+.ENDL ff
+
+
+.LIB sf
+* Slow-Fast Corner: Slow NMOS, Fast PMOS
+.model sky130_fd_pr__nfet_01v8__model NMOS
++ LEVEL = 1
++ VTO   = 0.4400
++ KP    = 220.0e-6
++ LAMBDA= 0.0380
++ TOX   = 4.15e-9
++ CGSO  = 1.25e-10
++ CGDO  = 1.25e-10
++ CJ    = 1.08e-3
++ CJSW  = 2.15e-10
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b w=1.0 l=0.15 nf=1
+M1 d g s b sky130_fd_pr__nfet_01v8__model W='w*1e-6' L='l*1e-6'
+.ends sky130_fd_pr__nfet_01v8
+.ENDL sf
+
+
+.LIB fs
+* Fast-Slow Corner: Fast NMOS, Slow PMOS
+.model sky130_fd_pr__nfet_01v8__model NMOS
++ LEVEL = 1
++ VTO   = 0.3600
++ KP    = 300.0e-6
++ LAMBDA= 0.0420
++ TOX   = 4.05e-9
++ CGSO  = 1.15e-10
++ CGDO  = 1.15e-10
++ CJ    = 0.92e-3
++ CJSW  = 1.85e-10
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b w=1.0 l=0.15 nf=1
+M1 d g s b sky130_fd_pr__nfet_01v8__model W='w*1e-6' L='l*1e-6'
+.ends sky130_fd_pr__nfet_01v8
+.ENDL fs

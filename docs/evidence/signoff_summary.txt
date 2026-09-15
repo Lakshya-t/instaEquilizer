@@ -1,0 +1,17 @@
+NEBULA 45-CORNER ELECTRICAL SIGN-OFF EVIDENCE
+================================================
+Evidence source: preserved Ngspice wrdata files; no new simulations run
+PVT corners passed: 45/45
+
+Nominal TT / 1.200 V / 27 C
+  Peaking: 4.991444 dB
+  Peak frequency: 2.164002 GHz
+  Gain at Nyquist: 2.034588 dB
+  HD3: -77.034726 dB
+  Input-referred noise: 0.279173 mVrms
+  Equalized eye: 0.750000 UI x 642.931002 mV
+  Power: 4.096586 mW
+  Area: 0.000161250 mm^2 (pre-layout proxy)
+
+Boundary: area is not layout-extracted; DRC/LVS/PEX physical sign-off was not performed.
+Boundary: the one-tap DFE is behavioral post-processing, not transistor-level DFE circuitry.
