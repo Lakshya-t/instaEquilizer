@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "bias-screen-pilot-v1",
+  "scope": "two_corner_op_ac_software_integration",
+  "seed": 4101,
+  "search_requests": {"analytical": 1, "random": 6, "lhs": 6, "de": 6, "bo": 6},
+  "validation_requests": 1,
+  "de": {"population_size": 4, "mutation": 0.8, "crossover": 0.7},
+  "bo": {"initial_count": 4, "pool_size": 512},
+  "lower": {"pair_units": 8, "sink_units": 24, "ref_units": 4, "rb_ohm": 4800, "rd_ohm": 330, "rs_ohm": 510, "cs_f": 3.8e-13, "cl_f": 2.5e-13, "vcm_v": 1.3},
+  "upper": {"pair_units": 8, "sink_units": 24, "ref_units": 4, "rb_ohm": 6000, "rd_ohm": 390, "rs_ohm": 510, "cs_f": 5.6e-13, "cl_f": 2.5e-13, "vcm_v": 1.3},
+  "spec": {
+    "data_rate_bps": 5000000000,
+    "corners": [
+      {"process": "tt", "vdd_v": 1.8, "temp_c": 27},
+      {"process": "fs", "vdd_v": 1.89, "temp_c": 125}
+    ],
+    "critical_corners": [{"process": "fs", "vdd_v": 1.89, "temp_c": 125}],
+    "analyses": ["op", "ac"],
+    "limits": {
+      "boost_db": {"min": 3.0, "max": 12.0},
+      "peak_hz": {"min": 1250000000, "max": 2500000000},
+      "nyquist_db": {"min": 0.0}
+    },
+    "objective": {"metric": "op_power_w", "direction": "minimize"}
+  }
+}
