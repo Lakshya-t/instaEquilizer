@@ -137,6 +137,14 @@ class Assessment:
         return (1 if self.status == "infeasible" else 2), 0.0
 
 
+@dataclass(frozen=True)
+class EvaluationReceipt:
+    request: int
+    physical_key: str
+    assessment: Assessment
+    cached_request: int | None = None
+
+
 def _case_plan(spec: EvaluationSpec) -> tuple[tuple[Corner, str], ...]:
     return tuple((corner, analysis) for corner in spec.corners for analysis in spec.analyses)
 
@@ -226,7 +234,7 @@ class Evaluator:
         _require_digest("pdk_sha256", pdk_sha256)
         _require_digest("tool_sha256", tool_sha256)
         self._pdk_sha256, self._tool_sha256 = pdk_sha256, tool_sha256
-        self._budgets, self._seed = dict(budgets), seed
+        self._budgets, self._method, self._seed = dict(budgets), method, seed
         self._runner = synthetic_runner
         self._path = path
         self._lock = Lock()
@@ -249,6 +257,17 @@ class Evaluator:
     def spec(self) -> EvaluationSpec:
         return self._spec
 
+    @property
+    def method(self) -> str:
+        return self._method
+
+    @property
+    def seed(self) -> int:
+        return self._seed
+
+    def budget(self, phase: str) -> Budget:
+        return self._budgets[phase]
+
     def _append(self, event: str, request: int, phase: str, **data) -> None:
         record = {"event": event, "request": request, "phase": phase, **data}
         try:
@@ -266,11 +285,14 @@ class Evaluator:
                     for phase, counts in self._counts.items()}
 
     def evaluate(self, proposal: Proposal, phase: str) -> Assessment:
+        return self.submit(proposal, phase).assessment
+
+    def submit(self, proposal: Proposal, phase: str) -> EvaluationReceipt:
         """Reserve all required analyses before launching; record every requested case."""
         with self._lock:
             return self._evaluate(proposal, phase)
 
-    def _evaluate(self, proposal: Proposal, phase: str) -> Assessment:
+    def _evaluate(self, proposal: Proposal, phase: str) -> EvaluationReceipt:
         if self._closed:
             raise RuntimeError("evaluator closed after incomplete accounting")
         if phase not in PHASES or proposal.seed != self._seed:
@@ -294,14 +316,15 @@ class Evaluator:
                 cached is None and counts["analysis_attempts"] + len(plan) > cap.analyses):
             counts["budget_rejections"] += 1
             self._append("budget_rejected", request, phase)
-            return Assessment("budget_rejected", None, None, ("budget cannot cover this request",))
+            assessment = Assessment("budget_rejected", None, None, ("budget cannot cover this request",))
+            return EvaluationReceipt(request, key, assessment)
         counts["accepted_requests"] += 1
         if cached is not None:
             parent, assessment = cached
             counts["cache_hits"] += 1
             self._append("cache_hit", request, phase, cached_request=parent, assessment=asdict(assessment))
             self._requests[request] = (phase, key)
-            return assessment
+            return EvaluationReceipt(request, key, assessment, parent)
         self._unique[phase].add(key)
         counts["physical_evaluations"] += 1
         outcomes = [self._attempt(request, phase, proposal.design, corner, analysis)
@@ -312,7 +335,7 @@ class Evaluator:
         self._requests[request] = (phase, key)
         if phase != "validation" and assessment.status in {"feasible", "infeasible"}:
             self._cache[phase, key] = request, assessment
-        return assessment
+        return EvaluationReceipt(request, key, assessment)
 
     def _attempt(self, request: int, phase: str, design: Design, corner: Corner, analysis: str) -> AnalysisOutcome:
         counts = self._counts[phase]

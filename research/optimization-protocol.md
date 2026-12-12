@@ -72,9 +72,9 @@ hypercube generators use the same normalized space with equal-width bins for
 integer bank counts and linear interpolation for passive values. Both hold
 the load and common mode fixed and log normalized actions. Distinct points
 can land on the same physical design through bank quantization, so rely on
-the evaluator's actual analysis ledger. Include untrained policy, local-only search and PPO with
-refinement before evaluating any learned-policy benefit. Each ablation uses
-matched conditions except for the named variable. Use independent held-out
+the evaluator's actual analysis ledger. Include untrained policy, local-only
+search and PPO with refinement before evaluating any learned-policy benefit. Each
+ablation uses matched conditions except for the named variable. Use independent held-out
 channels and specs if evaluating generalization. Retain each seed including
 infeasible and interrupted runs. Report paired feasible success rate, best
 feasible objective versus cost, worst-case metrics, failure counts, paired
@@ -82,13 +82,56 @@ uncertainty intervals and any measured power tradeoffs. G6 remains open until
 the real adapter, preregistered run manifest, policy tests and controlled runs
 are complete.
 
+## Differential evolution and Bayesian search
+
+DE and BO use the same first eight seeded Latin hypercube designs when run with
+their defaults and the same seed. Each method has a fresh evaluator search phase.
+The request cap includes initialization, failures and cache hits. Each method
+stops at that cap or when a request first fails the evaluator's complete-plan
+reservation. Repeated requests retain their canonical physical key and either
+link to a cached completed assessment or pay for new attempts. Both methods pick
+the earliest evaluated design among ties on the best feasible objective.
+
+DE uses `DE/rand/1/bin` on the normalized coordinates, with population size eight,
+mutation weight 0.8 and crossover probability 0.7. For each target, sample three
+distinct members from the previous generation excluding that target. Form
+`a + 0.8 × (b − c)`, clip to the unit box, then apply independent binomial crossover
+with at least one mutant coordinate. Evaluate one trial for each target in order,
+record its target request as parent and select by the evaluator's rank. On ties
+the trial survives. Donors for a generation come from the same previous
+population. A cap can end the run partway through a generation without unlogged
+evaluations. With no active coordinates the method proposes the fixed design.
+
+BO uses fresh pools of 512 seeded uniform proposals in the unit box at each
+iteration. Its models use the normalized physical design, with integer banks
+located at their bin centers. Maintain one observation per canonical physical
+key using the latest assessment, including completed repeats returned from the
+cache. Use zero-mean, unit-variance Gaussian
+process priors with a Matérn 5/2 kernel and fixed isotropic length scale 0.25.
+Train an objective GP on feasible observations, converting maximization to
+minimization and standardizing the values with their sample mean and population
+standard deviation. Use unit scale when variance is zero and add `1e-8` diagonal
+noise variance. Separately fit a Gaussian regression approximation to feasibility
+with labels `+1` for feasible and `−1` for either infeasible or invalid. With
+posterior mean `μ` and variance `v`, use `Φ(μ / √(v + 0.25))` as a surrogate
+probability, using variance 0.25 on the feasibility training diagonal as well.
+Interpret that score as an acquisition heuristic. Until the first feasible
+design, maximize the feasibility score. Subsequently maximize its product with
+Gaussian expected improvement against the best feasible standardized loss.
+Use the first maximal-scoring pool member to break ties. A fixed space submits
+the fixed design under the same evaluator policy. Freeze hyperparameter changes
+before a circuit comparison.
+
 ## Synthetic verification
 
 ```sh
-python3 -m unittest discover -s tests -p test_evaluator.py -v
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -m unittest discover -s tests -p test_evaluator.py -v
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -m unittest discover -s tests -p test_search.py -v
 ```
 
-The suite checks three failed corners, exact coverage, invalid measurements,
-ledger accounting across phases, cache and budget behavior, legacy DFE action
-equivalence, and malformed target specifications using deliberately synthetic
-fixtures.
+The evaluator fixtures cover corner failures, coverage, invalid measurements,
+ledger accounting, DFE action equivalence and malformed specifications. The
+search fixtures cover a known quadratic optimum with an infeasible region and
+a failed corner, paired initialization, deterministic replay, no-winner runs,
+cache and retry costs, and a Gaussian-process posterior with a closed-form
+answer. These fixtures supply software verification only.

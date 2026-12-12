@@ -55,6 +55,19 @@ class SearchSpace:
                 physical[name] = upper if fraction == 1 else lower + fraction * (upper - lower)
         return replace(self.lower, **physical)
 
+    def encode(self, design: Design) -> tuple[float, ...]:
+        """Represent each simulated integer bank at the center of its bin."""
+        if not self.contains(design):
+            raise ValueError("design is outside the shared search bounds")
+        point = []
+        for name in self.coordinates:
+            lower, upper, value = (getattr(row, name) for row in (self.lower, self.upper, design))
+            if name.endswith("_units"):
+                point.append((value - lower + 0.5) / (upper - lower + 1))
+            else:
+                point.append((value - lower) / (upper - lower))
+        return tuple(point)
+
 
 def analytical_reference(space: SearchSpace, seed: int, reference: Design = REFERENCE) -> Proposal:
     """Submit the pinned manual sizing as one proposal, within the same bounds."""
