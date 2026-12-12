@@ -1,0 +1,44 @@
+{
+  "archive_sha256": "e592f7d38389ec901a068814c38d553f19affde7e0dff95d42204ffd16942dee",
+  "reports": {
+    "capture-journal.jsonl": "29024d752f1a25a7a01c71ec47b7424153828a2a1b3d25b0413ef4cc7a696ad2",
+    "capture.json": "75069c7b13bc84e394241b0d8030de19379b44ca65f71e66505330a8550c687a",
+    "preregistration.json": "d10860bf118d06f871a6a4dba342d2ac6bfa77894e9c7c2a303f12b3e684cb95",
+    "protocol.md": "b32a4345e69a2f6132835ebde3e51fd7c90791895ee0e57d92963e1c4be3d1b4",
+    "receiver-result-2702011e88064643a1615820edf76789.json": "b580eeaf6f3f325481278abde90837bb9eb2b5f3cee5686d936e26eceb0e8dbb",
+    "receiver-result-34e95bda7c954b9a8cbf4d5c8894ea85.json": "4a3b7bcfba43950a169fe173a702dbca842f122c0eaae8104b2bf9c42d632a87",
+    "receiver-result-9996c3cf9e2944d584b8f28768f2cdc3.json": "c1dd05d30670259e0469e8e5f0ee2d6a90d7633605ef80ec137b1ed7a4dd9dd7"
+  },
+  "runs": {
+    "link-higher-loss-nrz-5d74eff22f984eb68b1088b62c14e8ef": {
+      "analysis": "link-higher-loss-nrz",
+      "manifest_sha256": "2c15366734e14ede048e88952ef78d410ee092b360ff97d0ad8a37f6de9974d2",
+      "source_commit": "4c587a5ec2b7b1754fd05e9caab34c2acd2a97ad"
+    },
+    "link-higher-loss-pulse-2c76fbd0df224841bc4430c25a3b2b6e": {
+      "analysis": "link-higher-loss-pulse",
+      "manifest_sha256": "ac2e07b35916c408ad8d04934ad3fa91ef9a1a2c73d2513d75a0109277233da3",
+      "source_commit": "4c587a5ec2b7b1754fd05e9caab34c2acd2a97ad"
+    },
+    "link-higher-loss-pulse-6d4a5c1eabba438f9398ecde1a33b991": {
+      "analysis": "link-higher-loss-pulse",
+      "manifest_sha256": "4a1b44ea54183a8543c62a8543d481b73412ebc6d5f297fc6b4dac5a2d24ab14",
+      "source_commit": "458344f22dbcffebbb145e8c7df93e4de4603598"
+    },
+    "link-lower-loss-nrz-3e5b572a4b0c462e88e07edf2b8be26b": {
+      "analysis": "link-lower-loss-nrz",
+      "manifest_sha256": "3a62b6a23092ca89a7e56cc7de73e4e198ab597d22c95cf3d3e1806eb0ff56d9",
+      "source_commit": "458344f22dbcffebbb145e8c7df93e4de4603598"
+    },
+    "link-lower-loss-pulse-39ba1a511d464c88acb6726dece1419d": {
+      "analysis": "link-lower-loss-pulse",
+      "manifest_sha256": "a4763f3b58d1d1efe36e37b29136e0dc969a3893a9adafa2b7bb762e49559735",
+      "source_commit": "458344f22dbcffebbb145e8c7df93e4de4603598"
+    },
+    "link-lower-loss-pulse-8dc2841230624393b7735a222af689af": {
+      "analysis": "link-lower-loss-pulse",
+      "manifest_sha256": "0ab3b745fc6da76adc4c75dea694127677f1446c866ac16f15403de8cd5c7e72",
+      "source_commit": "458344f22dbcffebbb145e8c7df93e4de4603598"
+    }
+  }
+}
