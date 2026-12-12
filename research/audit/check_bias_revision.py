@@ -52,19 +52,23 @@ def headroom(raw, logged, vdd):
             "reference_mv": margins["ref"] * 1e3, "physical_status": logged["physical_status"]}
 
 
-def replay(root, row, point):
+def replay(root, row, point, *, op_ac_source=None):
+    """Replay the original three records or an explicitly sourced OP/AC pair."""
+    kinds = tuple(NOMINAL_DECKS) if op_ac_source is None else ("op", "ac")
+    source = EXPERIMENT if op_ac_source is None else op_ac_source
     process, vdd, temp = point
     corner = {"process": process, "vdd_v": vdd, "temp_c": temp}
-    require(row["corner"] == corner and set(row["analyses"]) == set(NOMINAL_DECKS), "subset")
+    require(row["corner"] == corner and set(row["analyses"]) == set(kinds), "subset")
     result = {"corner": corner}
     op = row["analyses"]["op"]
-    for kind, reference in NOMINAL_DECKS.items():
+    for kind in kinds:
+        reference = NOMINAL_DECKS[kind]
         record = row["analyses"][kind]
         folder = root / record["run_id"]
         require(sha(folder / "manifest.json") == record["manifest_sha256"], "manifest")
         manifest, raw, metrics = read_run(folder, TOOL_SHA, temp)
         inputs = manifest["inputs"]
-        require(inputs["experiment_id"] == EXPERIMENT and inputs["corner"] == corner and
+        require(inputs["experiment_id"] == source and inputs["corner"] == corner and
                 manifest["analysis"] == "ctle-" + kind and metrics["measurement_status"] == "valid"
                 and all(record[k] == v for k, v in metrics.items()), "run identity or metrics")
         require(inputs["pdk"]["lock_sha256"] == sha(LOCK) and
