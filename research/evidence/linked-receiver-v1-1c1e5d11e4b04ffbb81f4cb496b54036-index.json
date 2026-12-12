@@ -1,0 +1,75 @@
+{
+  "archive": "linked-receiver-v1-1c1e5d11e4b04ffbb81f4cb496b54036.zip",
+  "archive_sha256": "4259f5a81c96eb46df8b2b77b6234759f46c2d1fb7108b03eddec3f7e234c519",
+  "experiment_id": "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036",
+  "files_sha256": {
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/capture-journal.jsonl": "7cdf473dabe2f792b1232fa2693ed6762202e181b663291ba04ce6e813e20d61",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/capture.json": "17ed6f41bfe24460dcc0d4eded22e84cd138bdef3024be5fe2c55b2dc87accdf",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/independent-check.json": "64a68cc8ef4b87692aa81a36133ccfd5c496fc4b3280a1357b728eaeb83bf170",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/independent-check.py": "0730fdc4d407553b8cc630699802b42a14fcd5a5c76e42d21b333119dc3d7ab8",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/deck.cir": "d3ecd69341415226b64ad53ba235386272ae2d6b650674b336d692dcadf6f259",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/manifest.json": "84a5d6d1cf0a7f20b3d1b0a7f68c208ba713f60545b5976da00860ef9775a849",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/metrics.json": "e629fd1ea6bdc0242310cb5237d6614130791120ae7adcf381d991814a365959",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/raw.tsv": "e4005b4e2f92c28840bf3784c9fe502e7d9d209840867e8684a655f1e6ace626",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006/stdout.txt": "bedda15ea5e9d2db2ffbc174e202b39942be316553ad12b059fdd76b1c255bd4",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/deck.cir": "373a17ce5091f439a800883c0af21fe9a4fe16da50c99c6b08e9113c4b258ca6",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/manifest.json": "ec05c8f31c6aa4ea00707bd24b047bbbf111c0fac98c3b909dbd193d71092895",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/metrics.json": "1bc52919bf78b2c5a1943b6e87b8cdec0afa9078e8edb9688f4cc908bd5672b2",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/raw.tsv": "79a96cf32e81a063f3d32f2a7d7edf76cdd927ffbacf9a57852bf38e061d3ad0",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77/stdout.txt": "a2e8d0ed3fdaaf59dbf436f1218e80af80d557ff0c73adb0138ce84fafa6e8b6",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/deck.cir": "05bc1bc5d4f86c03a34a4ea9b692d621de49a0e0638bd46adbc3a043e9278412",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/manifest.json": "177f22bfdc7172f39cb9372fbd631101b1c2a9851570a4296f0f745b433458e5",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/metrics.json": "b7880726c28e148145f4925a9b1b752e46a579f07e698335da7e335366b0ec7f",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/raw.tsv": "c32692ad3de2f839a403f54e4cd574eac82ca545619666ce158e4731bd7122f1",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be/stdout.txt": "942b3f589a29cbcc8a6933ee1b712e820966e35506873c178230c24ffb2a497a",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/deck.cir": "bd544dc4d1b118e59e772cd430a0e57071ddd82778245c80b22607f004d82ab4",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/manifest.json": "3690222790d59af0917d3ed80491ea70c8eab73eaf8921088200562c400b085c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/metrics.json": "e1814841aeaa95ef4bc651b53e5f389893b164dccc6911ca2cefb116b5a007cb",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/raw.tsv": "30fd7ee59bf96b97099fe104a14a1e3ffa181003f6956bd4416024f3849c4c49",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-nrz-0828e7af0a244683826869c0afc97891/stdout.txt": "bc2b6cc0cb77d9465386841b7300fb0c621848fd92558e516596552f5cc3449b",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/deck.cir": "11062897c78c7338341da17c4d74caf396def91f785b89c2deb08904d989e212",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/manifest.json": "8cf072a846cff10dbc24d424ed7a51aa10be80f593db0ceecf52397f7441d1c4",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/metrics.json": "e6c276c6f95eac41e22a723bc22ece65c2a1e18328e29a448eb9e62fb3499a42",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/raw.tsv": "b06a85314667ce19f15632f59754be26a625249d93afaf0d19491e62834b44ed",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb/stdout.txt": "50a36d825c15542eebdffd52db068db2f2736a0a0181f2445cc7ce21e4c96692",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/deck.cir": "42a557309dbe8c0f99f78ada942828c788bdbc4d8d253b4f8960e7c749e22622",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/manifest.json": "06bfa69686407fcc781fe01c74d066bfeeacd2ea30ccc89014fae2574ba9d603",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/metrics.json": "3f45b1690ac2931d6a4c2790eaeb100d96f936a29b0c2267291ec2a2fb0afb5b",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/raw.tsv": "1293dabad2a92d661170d5b6951e7728a4948db7a9081e0c894373e4bd9dd4ae",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/link-lower-loss-pulse-ef99ef023a52485991498f58234018a7/stdout.txt": "123f9f1d77212afc8f2856ac93ca6d94aa8b6bcbb471587e44a0246665bca682",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/preregistration.json": "a954056d67fa174f4c79753949ccb85376557b0ee0cc97d31a08b45e01c78c26",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/protocol.md": "95b94a39e3affc3c8b2a0015a32750019f331f152ca18990f58d605feab99dfe",
+    "link-v1-1c1e5d11e4b04ffbb81f4cb496b54036/receiver-result-2f1e504fa4514815b0bc213dbf30f9ce.json": "8205857edecf0b531ce0956411e2f79f597708f3ff943fd2b83d32c0a23bbc1b"
+  },
+  "identical_initial_profile_results": true,
+  "identical_initial_raw_tsvs": 6,
+  "independent_check": {
+    "checked_center_eye_and_counts": 32,
+    "direct_nrz_max_residual_v": {
+      "higher-loss": {
+        "channel": 3.0291084266081958e-05,
+        "ctle": 0.00025445934628043343
+      },
+      "lower-loss": {
+        "channel": 0.00011502860199105736,
+        "ctle": 0.0018490483292670779
+      }
+    },
+    "status": "passed"
+  },
+  "initial_experiment_id": "link-v1-108dffbe989d4198a8f4205e1387d14f",
+  "run_id_to_manifest_sha256": {
+    "link-higher-loss-nrz-b16147e15ec148359dd18784ed1c5006": "84a5d6d1cf0a7f20b3d1b0a7f68c208ba713f60545b5976da00860ef9775a849",
+    "link-higher-loss-pulse-3f5d925fbffe43deb0b88f1ef1d7ea77": "ec05c8f31c6aa4ea00707bd24b047bbbf111c0fac98c3b909dbd193d71092895",
+    "link-higher-loss-pulse-ce55890b8f0449fc94cdd48f013300be": "177f22bfdc7172f39cb9372fbd631101b1c2a9851570a4296f0f745b433458e5",
+    "link-lower-loss-nrz-0828e7af0a244683826869c0afc97891": "3690222790d59af0917d3ed80491ea70c8eab73eaf8921088200562c400b085c",
+    "link-lower-loss-pulse-3994628deb144ca4acb34ce093e577bb": "8cf072a846cff10dbc24d424ed7a51aa10be80f593db0ceecf52397f7441d1c4",
+    "link-lower-loss-pulse-ef99ef023a52485991498f58234018a7": "06bfa69686407fcc781fe01c74d066bfeeacd2ea30ccc89014fae2574ba9d603"
+  }
+}
