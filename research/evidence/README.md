@@ -12,3 +12,7 @@ python3 -m research.instaequilizer.evidence \
 ```
 
 The ZIP records earlier executions. Use the commands in each protocol to produce fresh measurements. See [progress](../../PROGRESS.md) for gate status and result boundaries.
+
+## Clean-source live demo
+
+[Demo archive](ctle-demo-0bea062c89b6440a91fb814a37e9b339.zip) records four fresh runs on clean commit `16be471`. SHA-256 `122cc3c3d7b0d6cb21187d7c9d38e7ba28fda1f575b3eb21f15553ba78e2008b`. Download and extract the archive, then open `report.html`. The directory contains the CSV-style raw measurements, per-run manifests and both simulator log streams.

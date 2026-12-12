@@ -18,3 +18,12 @@ The reconstruction uses an isolated Python package under `research/instaequilize
 - [Historical evidence audit](research/audit/README.md)
 - [Differential RC simulation protocol](research/rc-protocol.md)
 - [Attribution and licensing](THIRD_PARTY_NOTICES.md)
+
+- [Live schematic demo](research/demonstration.md)
+- [Archived raw Ngspice evidence](research/evidence/README.md)
+- [Bridge CTLE derivation](research/theory.md)
+- [Literature and reference reproduction](research/literature.md)
+
+## Measured checkpoint
+
+The authenticated 1.8 V bridge design passed the nominal DC and 2.5 GHz tone checks. At nominal it drew 3.93 mW including bias and produced 3.65 dB of peaking near 1.74 GHz. A separate 45-corner OP/AC screen recorded five physical failures at 125 °C due to insufficient current-sink compliance. The fresh legacy reproduction showed that the selected 1.2 V design's ideal sink forces a tail voltage below ground. See [PROGRESS.md](PROGRESS.md) for the exact experiment scope and run IDs.
