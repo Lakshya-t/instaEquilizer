@@ -1,0 +1,65 @@
+name: Research verification
+
+on:
+  push:
+    branches: [research-rebuild]
+  pull_request:
+    branches: [research-rebuild]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Install pinned Python wheels
+        run: |
+          python3.12 -m venv results/ci-python
+          results/ci-python/bin/python -m pip install --only-binary=:all: --require-hashes -r research/requirements-linux-cp312.lock
+      - name: Run unit tests and separate historical fixtures
+        # Optional external tools are unset in this job. The real jobs below
+        # provide paths explicitly and require the respective analysis results.
+        run: |
+          results/ci-python/bin/python -m unittest discover -s tests -v
+          results/ci-python/bin/python research/audit/check_historical.py
+          results/ci-python/bin/python research/audit/reproduce_legacy_faults.py
+
+  rc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch pinned Ngspice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1 libgomp1 libreadline8t64 libxaw7 libxft2 libxt6t64
+          scripts/fetch-research-tools.sh results/pinned-tools
+      - name: Require real ideal RC verification
+        env:
+          NGSPICE_EXE: results/pinned-tools/ngspice/usr/bin/ngspice
+          PYTHONPATH: tests:.
+        run: python3.12 -m unittest test_spice.RealSpiceTests -v
+
+  official-pdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch pinned Ngspice and official SKY130A
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd libfontconfig1 libgomp1 libreadline8t64 libxaw7 libxft2 libxt6t64
+          scripts/fetch-research-tools.sh results/pinned-tools --with-pdk
+      - name: Require a real TT gate sweep and legacy feasibility rejection
+        env:
+          NGSPICE_EXE: results/pinned-tools/ngspice/usr/bin/ngspice
+          SKY130_PDK_ROOT: results/pinned-tools/sky130A
+        run: |
+          python3.12 -m research.instaequilizer.device --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT" --nominal-gate-only --protocol-version 2
+          python3.12 -m research.instaequilizer.legacy_op --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT"
