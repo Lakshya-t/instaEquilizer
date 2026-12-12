@@ -16,7 +16,7 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           fetch-depth: 0
       - name: Install pinned Python wheels
@@ -34,7 +34,7 @@ jobs:
   rc:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Fetch pinned Ngspice
         run: |
           sudo apt-get update
@@ -43,14 +43,21 @@ jobs:
       - name: Require real ideal RC verification
         env:
           NGSPICE_EXE: results/pinned-tools/ngspice/usr/bin/ngspice
-          PYTHONPATH: tests:.
-        run: python3.12 -m unittest test_spice.RealSpiceTests -v
+        run: python3.12 -m research.instaequilizer.rc --ngspice "$NGSPICE_EXE" --output results/ci-evidence
+      - name: Retain RC execution evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ideal-rc-evidence
+          path: results/ci-evidence/
 
   official-pdk:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
       - name: Fetch pinned Ngspice and official SKY130A
         run: |
           sudo apt-get update
@@ -61,5 +68,11 @@ jobs:
           NGSPICE_EXE: results/pinned-tools/ngspice/usr/bin/ngspice
           SKY130_PDK_ROOT: results/pinned-tools/sky130A
         run: |
-          python3.12 -m research.instaequilizer.device --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT" --nominal-gate-only --protocol-version 2
-          python3.12 -m research.instaequilizer.legacy_op --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT"
+          python3.12 -m research.instaequilizer.device --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT" --nominal-gate-only --protocol-version 2 --output results/ci-evidence
+          python3.12 -m research.instaequilizer.legacy_op --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT" --output results/ci-evidence
+      - name: Retain authenticated SKY130 execution evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: sky130-positive-and-negative-evidence
+          path: results/ci-evidence/
