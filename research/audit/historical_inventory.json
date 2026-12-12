@@ -1,0 +1,224 @@
+{
+  "commit": "d95bd38cb1d4155a8b84fb13e8ac6dea59bcc362",
+  "tree": "685a133e20722c376850f665140448df51812356",
+  "classification": "historical_git_snapshot",
+  "files": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "git_blob": "937b7bed79f43479af36e84295f0fb48f7e4c198",
+      "size_bytes": 345,
+      "sha256": "d01f51a1ab6bf5d81cbc2f542610e31ea7831b5438dfb8d20c3613edfe543b9f"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "git_blob": "274ba6cf6f0923e44073a4edfef58f1f8293baf4",
+      "size_bytes": 5304,
+      "sha256": "f8f740852e558aa46187f9742120eb336ab133a87de0d4ab558dc9ead6cf6356"
+    },
+    {
+      "path": "demo/demo_video_instaEqualizer.mp4",
+      "mode": "100644",
+      "git_blob": "10bb3bb1bfeeaae158454a9c5c7be9f883a29534",
+      "size_bytes": 58976147,
+      "sha256": "190d0af5f88016be9d29440c7d31c0269275cefe95ecb5cffae801405c406f41"
+    },
+    {
+      "path": "docs/FINAL_VALIDATION_STATUS.md",
+      "mode": "100644",
+      "git_blob": "837e11881ff52828755bc12cad0ce84140c476e9",
+      "size_bytes": 1420,
+      "sha256": "3c70989fe34347d140eef3b92ead6358da807de93778da2bffe57bea320fa7b0"
+    },
+    {
+      "path": "docs/LLM_WRAPPER.md",
+      "mode": "100644",
+      "git_blob": "635a210cd3c5b8e14c1b1cbf7b5c9d3786406396",
+      "size_bytes": 3465,
+      "sha256": "1bd75662532b7320461c5fc95935c23715793f06e3afc81e8569d31facb99f10"
+    },
+    {
+      "path": "docs/README.md",
+      "mode": "100644",
+      "git_blob": "875cd398e0c922c53556845970d137f03e2a3909",
+      "size_bytes": 1034,
+      "sha256": "0ceec93e561fd50f30cf348a55fbd44ba57e7fd90f853940dcb739d5b84fd4a6"
+    },
+    {
+      "path": "docs/REPRODUCIBILITY.md",
+      "mode": "100644",
+      "git_blob": "095699b42999d61ae259d88fb22ec3992782e259",
+      "size_bytes": 2715,
+      "sha256": "a056cbcb7da5cce664ab6ce2805203e4e243bc2fc2be72a29e37f1fe35be5d80"
+    },
+    {
+      "path": "docs/REVIEWER_GUIDE.md",
+      "mode": "100644",
+      "git_blob": "82bda41aa5549827b9faeb64a284b151fadc30a8",
+      "size_bytes": 7949,
+      "sha256": "4572a2b6d2381e225a41083b8343d29ae255395e45c8c6779a00c47b4e9091d9"
+    },
+    {
+      "path": "docs/evidence/pvt_metrics.csv",
+      "mode": "100644",
+      "git_blob": "f7707dd2496c6d16e53f66a986f2119dd0d7a9df",
+      "size_bytes": 14067,
+      "sha256": "685ceec5790b9e9a703fa77b117e2dd044c820caafbeb6c24615741f562fd1d7"
+    },
+    {
+      "path": "docs/evidence/selected_design.json",
+      "mode": "100644",
+      "git_blob": "719b0b880dd2048d79531de767c704a4f1bd6341",
+      "size_bytes": 1833,
+      "sha256": "4f0bcf0a6febeff836c30882d57fd2954c12a3583dccebfa6a273ccac84ae3f4"
+    },
+    {
+      "path": "docs/evidence/signoff_summary.txt",
+      "mode": "100644",
+      "git_blob": "f075375aa3602067831b5c5f62ccfbbedfa9b07a",
+      "size_bytes": 660,
+      "sha256": "7feae45e2ae4441ea15091efff006bab1fd6fc53ba7552536cb6906d5ceaf2c7"
+    },
+    {
+      "path": "docs/evidence/signoff_validation.json",
+      "mode": "100644",
+      "git_blob": "2020bd65b67321d2116801af110309a855adcc2e",
+      "size_bytes": 74596,
+      "sha256": "583a92bed489e95872e1d93e0e30c728a8e5cad9dcdd13d3bd8f2f54f46ae813"
+    },
+    {
+      "path": "docs/instaEquilizer_Final_Submission_Report.pdf",
+      "mode": "100644",
+      "git_blob": "edd70d2c749cb3f3711a4c28ccfe4844bf579a01",
+      "size_bytes": 72171,
+      "sha256": "74cd5c28fa91d27de400b7af319b898d80262e27ab8bfce3da880e84e4a07830"
+    },
+    {
+      "path": "requirements.txt",
+      "mode": "100644",
+      "git_blob": "163ccac8d4d72fb78f8ce89f00c8e353c847e826",
+      "size_bytes": 137,
+      "sha256": "985ab76237e9654ea12dc2fc171831a435bc2c968fea3b824b7d58443683584e"
+    },
+    {
+      "path": "source/configs/pcie_gen2.json",
+      "mode": "100644",
+      "git_blob": "704aa67ac243ea6b5d95d144ab031abfe226111a",
+      "size_bytes": 489,
+      "sha256": "0557be081f3aa5ee2bda52062ff1f67c3df1303226d3a36b2e70fad358ef1d6b"
+    },
+    {
+      "path": "source/models/sky130/sky130.lib.spice",
+      "mode": "100644",
+      "git_blob": "6a8e99511bd1d000b606dbe06f0758911d5fc6e2",
+      "size_bytes": 2422,
+      "sha256": "cdbc6bcb13ed18bbfb0d49a3955a96ac167c10c69c351ba1c19a1940c24be66e"
+    },
+    {
+      "path": "source/src/circuit_rl_env.py",
+      "mode": "100644",
+      "git_blob": "7e1928c420baf0fae4197635e450334713c1db4b",
+      "size_bytes": 13923,
+      "sha256": "0a071fb74b6bfdbdb2a5a676205e5dc64e252c016559d3363f1f80e997376985"
+    },
+    {
+      "path": "source/src/create_demo_animations.py",
+      "mode": "100644",
+      "git_blob": "7cbe1c66ceb20782d230e7d99ca6b0a4e3f665eb",
+      "size_bytes": 24398,
+      "sha256": "b0f78c404d63884c8d2b95cd3e35afe6db2cf586a9c61ae124f469f1cebd5573"
+    },
+    {
+      "path": "source/src/create_search_budget_animation.py",
+      "mode": "100644",
+      "git_blob": "b501671a7d3f2f51b96d73cba3551d512a104dc5",
+      "size_bytes": 6345,
+      "sha256": "439a63fc8da59155f69bbb5b614e260e3d8635cb5afa187a0d1aa9e80b05cdd5"
+    },
+    {
+      "path": "source/src/fast_pvt_engine.py",
+      "mode": "100644",
+      "git_blob": "7e491d1beee54c9e88cf3aa86219aa24a58c3d1f",
+      "size_bytes": 27892,
+      "sha256": "e59e3f44470531b44ac62e31ba245ef23b8a95eb0557daade93f52d0ab69bcff"
+    },
+    {
+      "path": "source/src/llm_wrapper.py",
+      "mode": "100644",
+      "git_blob": "4d8bb1f21d2abc930b974d4271cfbdbd69589102",
+      "size_bytes": 31378,
+      "sha256": "c8e0fd644bf9245538df3ee7aa88156535acae49e34413000e84f0ede5607c77"
+    },
+    {
+      "path": "source/src/pre_rl_baseline.py",
+      "mode": "100644",
+      "git_blob": "d6e3f1afe8c0061299ccc6dcde4a84e86861c1e8",
+      "size_bytes": 31693,
+      "sha256": "40026f6bb21e932454946b9d65ff6f97deb90632dbdffbd54a53762c5de55497"
+    },
+    {
+      "path": "source/src/recover_signoff.py",
+      "mode": "100644",
+      "git_blob": "b233ceb158913f29e1dc1f1436dcd9d3f36593a6",
+      "size_bytes": 13676,
+      "sha256": "c480692adb4e3cc480f71fa48a25b44835c06de2f19aa0ff81bc1efe5fbda4ce"
+    },
+    {
+      "path": "source/src/rl_agent.py",
+      "mode": "100644",
+      "git_blob": "5920c0d7f586e0f51b25fa0eacd6172778e6ce7b",
+      "size_bytes": 7562,
+      "sha256": "db4d7d4efb13167782f61e78c5b015bc746d0f8fe82b7a2bad50dbf2b056e53e"
+    },
+    {
+      "path": "source/src/run_rl_optimization.py",
+      "mode": "100644",
+      "git_blob": "47f44a27841c90fa3b4a48ab582e4f672bf9e370",
+      "size_bytes": 49316,
+      "sha256": "6d36381599bb52f65915591b1730771a4948778e09881eb3cc4a6e1a5bad3d37"
+    },
+    {
+      "path": "source/src/search_active_ctle.py",
+      "mode": "100644",
+      "git_blob": "e54389c6d3c156d27c5f1abade4551b9ac4fbb1a",
+      "size_bytes": 11338,
+      "sha256": "856c99642da36315394925357de1fe1d7016c5a65fce279ac65642771c99e88a"
+    },
+    {
+      "path": "source/src/search_ctle_model.py",
+      "mode": "100644",
+      "git_blob": "4ebff649338ad47d99f8952f5984e1ab85d5e7a2",
+      "size_bytes": 5222,
+      "sha256": "96d95f58addac7b95769c63c624dda8971881e1061d40d26baebad4cc0af970d"
+    },
+    {
+      "path": "source/src/search_metrics.py",
+      "mode": "100644",
+      "git_blob": "99b61ce672abb59d3fc96ec9d95a629b5febf9ee",
+      "size_bytes": 3442,
+      "sha256": "8b0daaf158ffebe7170663528232ca327285529b126ffe70bdff5084972472f9"
+    },
+    {
+      "path": "source/src/search_rc_equalizer.py",
+      "mode": "100644",
+      "git_blob": "01f5d93900bf8d70c40ecdda80cc5ae9d080674d",
+      "size_bytes": 3520,
+      "sha256": "d7e195581ac8250831fa9b14bf647e78018fbfc0f1e420ff25f4892a32fecc1f"
+    },
+    {
+      "path": "source/src/spec2eq_framework.py",
+      "mode": "100644",
+      "git_blob": "f252d8725e36bd8bfc05808596ab53e98d6caef2",
+      "size_bytes": 403,
+      "sha256": "e9f1d0fb4ebd3ece24c1d522dbaecce0eebe5dfca884bd6dc201143eeffaaf7e"
+    },
+    {
+      "path": "source/src/test_spice_pipeline.py",
+      "mode": "100644",
+      "git_blob": "5248a3f9a445b31a804f2b6f3385453122619177",
+      "size_bytes": 1343,
+      "sha256": "8d52c254d62bb6edec92bf289ddb5f8682bc87fd6cfcbb95ef952682eb9122b7"
+    }
+  ]
+}

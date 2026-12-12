@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "source_commit": "d95bd38cb1d4155a8b84fb13e8ac6dea59bcc362",
+  "classification": "historical_audit",
+  "status_scope": "Evidence for historical findings. Acceptance checks are mappings and do not indicate passed remediation.",
+  "issues": [
+    {
+      "id": "A01",
+      "severity": "critical",
+      "evidence_status": "analytical_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:211-279,531-532"
+      ],
+      "finding": "Balanced branch resistor drops total 1.522824791 V before adding forward VDS, exceeding the highest legacy supply. Actual original operating point is unavailable.",
+      "remediation": "Measure operating point and total supply current with a realizable bias.",
+      "acceptance_checks": [
+        "G2",
+        "T14",
+        "T24"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py",
+      "summary_verification": "python research/audit/check_historical.py"
+    },
+    {
+      "id": "A02",
+      "severity": "critical",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/pre_rl_baseline.py:344-406,453",
+        "source/src/fast_pvt_engine.py:211-279"
+      ],
+      "finding": "Baseline bridge degeneration and two ideal sinks differ from PPO split-to-tail degeneration and one sink. Excitation and sweep differ as well.",
+      "remediation": "Require a canonical circuit and evaluator for all methods.",
+      "acceptance_checks": [
+        "G3",
+        "G6"
+      ]
+    },
+    {
+      "id": "A03",
+      "severity": "critical",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:123-159",
+        "source/src/pre_rl_baseline.py:160-182",
+        "source/models/sky130/sky130.lib.spice"
+      ],
+      "finding": "The Level-1 library passes the official-path check under the expected path fragment. Original model identity remains unverified.",
+      "remediation": "Authenticate the pinned model build and verify actual loads.",
+      "acceptance_checks": [
+        "T02"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A04",
+      "severity": "critical",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:435-446"
+      ],
+      "finding": "A -20 dBc fixture reports -647.946139948 dBc when FFT bins cover the fundamental but miss the third harmonic band.",
+      "remediation": "Validate sampling, harmonic coverage and extraction error.",
+      "acceptance_checks": [
+        "T07",
+        "T08"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A05",
+      "severity": "critical",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:252,282-310,449-460"
+      ],
+      "finding": "Three duplicated finite scale rows with NaN spectral data produce 0 V RMS. The deck references Vraw_p alone.",
+      "remediation": "Validate finite PSD and calibrate differential reference and integration.",
+      "acceptance_checks": [
+        "T04",
+        "T05",
+        "T09",
+        "T10"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A06",
+      "severity": "critical",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:463-503"
+      ],
+      "finding": "Nonfinite and negative full metrics can pass. AC-only and boundary-peak safeguards reject their fixtures.",
+      "remediation": "Enforce execution, coverage, physical, specification and provenance statuses.",
+      "acceptance_checks": [
+        "T03",
+        "T04",
+        "T14",
+        "T24"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A07",
+      "severity": "critical",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/recover_signoff.py:54-92,118-163,186-265"
+      ],
+      "finding": "Recovery uses AC deck metadata and 45 directory names, assigns simulation_ok and full_metrics and hashes unbound raw outputs. It does check design dimensions and presence of a nominal row.",
+      "remediation": "Keep recovered material historical unless authentic original execution can be established.",
+      "acceptance_checks": [
+        "T03",
+        "T11",
+        "T12",
+        "T13"
+      ]
+    },
+    {
+      "id": "A08",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:222-227"
+      ],
+      "finding": "Ignoring input loading gives a 25.465 GHz channel pole and about 0.042 dB attenuation at 2.5 GHz.",
+      "remediation": "Use calibrated channel loss and reflection profiles and a channel-only reference.",
+      "acceptance_checks": [
+        "G5",
+        "T06"
+      ]
+    },
+    {
+      "id": "A09",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:333-405"
+      ],
+      "finding": "Feedback signs are determined before correction from raw center samples. Transmitted bits label the eye and infer polarity.",
+      "remediation": "Use recursive decisions with explicit timing and initial state.",
+      "acceptance_checks": [
+        "T16",
+        "T17"
+      ]
+    },
+    {
+      "id": "A10",
+      "severity": "high",
+      "evidence_status": "historical_and_static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:408-432,534-543",
+        "docs/evidence/pvt_metrics.csv"
+      ],
+      "finding": "Twenty-six taps are tried on the same waveform per corner. Twenty-three stored eye heights decrease after DFE.",
+      "remediation": "Freeze or train taps before held-out tests and report selection mode.",
+      "acceptance_checks": [
+        "G5",
+        "T17"
+      ],
+      "summary_verification": "python research/audit/check_historical.py"
+    },
+    {
+      "id": "A11",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:170-208,211-216,520-542"
+      ],
+      "finding": "The transient ends at a fixed 25.4 ns by default. The PRBS source has 25 ps edges and default ±0.8 V differential levels. The eye discards 15 bits and uses percentiles.",
+      "remediation": "Derive duration and resolution from the protocol and validate alignment, swing and sample count.",
+      "acceptance_checks": [
+        "G5",
+        "T16"
+      ]
+    },
+    {
+      "id": "A12",
+      "severity": "high",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:240-256,525-530"
+      ],
+      "finding": "The combined deck has its AC sweep but only PWL inputs. The fixed normal sweep measures CTLE input to output and permits clamped out-of-range interpolation.",
+      "remediation": "Validate separate decks, excitation, measurement plane and coverage.",
+      "acceptance_checks": [
+        "G3",
+        "T05",
+        "T06"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A13",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:282-310"
+      ],
+      "finding": "The parser guesses duplicate scales and real or imaginary payload and filters by finite values in columns one and two only.",
+      "remediation": "Require exact schema, coverage, monotone scale and full finite payload.",
+      "acceptance_checks": [
+        "T03",
+        "T04",
+        "T05"
+      ]
+    },
+    {
+      "id": "A14",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:313-330"
+      ],
+      "finding": "Success follows the subprocess exit code, each new analysis overwrites ngspice.log, and the timeout branch saves no streams.",
+      "remediation": "Retain unique execution IDs, per-analysis return status and full logs.",
+      "acceptance_checks": [
+        "T01",
+        "T11"
+      ]
+    },
+    {
+      "id": "A15",
+      "severity": "medium",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/fast_pvt_engine.py:162-167,270-273"
+      ],
+      "finding": "The area proxy models one capacitor contribution despite two capacitor instances and lacks calibrated geometry and bias area.",
+      "remediation": "Keep area outside validated claims until geometry or layout evidence exists.",
+      "acceptance_checks": [
+        "G2",
+        "G8"
+      ]
+    },
+    {
+      "id": "A16",
+      "severity": "high",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/fast_pvt_engine.py:25-52",
+        "source/configs/pcie_gen2.json",
+        "source/src/llm_wrapper.py:46-93"
+      ],
+      "finding": "The core accepts a string bitrate and negative UI. Separate wrapper validation does not cover the other callers.",
+      "remediation": "Validate types, units, finiteness and relationships in the shared config path.",
+      "acceptance_checks": [
+        "T21"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A17",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/circuit_rl_env.py:38-47,125-138,180-228"
+      ],
+      "finding": "Independent bounds allow incompatible load, degeneration and bias. The upper proxy power is 5.67 mW at 1.26 V. Observations use fixed scaling and fill missing metrics.",
+      "remediation": "Use physical feasibility constraints and explicit availability.",
+      "acceptance_checks": [
+        "G6",
+        "T14"
+      ]
+    },
+    {
+      "id": "A18",
+      "severity": "high",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/circuit_rl_env.py:62-100,253-319",
+        "source/src/fast_pvt_engine.py:240-279,408-432"
+      ],
+      "finding": "Tap changes the cache key for identical AC decks; validation independently selects the transient tap.",
+      "remediation": "Remove AC-invisible actions and key evaluations on versioned physical inputs.",
+      "acceptance_checks": [
+        "T19",
+        "T20"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A19",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/circuit_rl_env.py:89-101,232-250",
+        "source/src/run_rl_optimization.py:590-636",
+        "source/src/fast_pvt_engine.py:512-518"
+      ],
+      "finding": "History omits resets despite their inclusion in selection. Step directories are reused, with unlinking of expected old files before analysis.",
+      "remediation": "Use unique evidence paths and a full reset and step ledger.",
+      "acceptance_checks": [
+        "T11",
+        "T19"
+      ]
+    },
+    {
+      "id": "A20",
+      "severity": "high",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/circuit_rl_env.py:103-123",
+        "source/src/run_rl_optimization.py:611-623,686-720"
+      ],
+      "finding": "A candidate with three failed corners outranks a complete candidate, 94.5 vs 85.0, and the robust failure sentinel is ignored during reward blending.",
+      "remediation": "Fail required corners closed in reward and ranking.",
+      "acceptance_checks": [
+        "T18"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A21",
+      "severity": "high",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/run_rl_optimization.py:45-47,482-548"
+      ],
+      "finding": "The signoff selector returns one corner when count=1 and result code keeps the requested label.",
+      "remediation": "Reserve full PVT labels for the exact verified set.",
+      "acceptance_checks": [
+        "T12"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A22",
+      "severity": "medium",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/run_rl_optimization.py:50-81,116-178,247-314,543-544,849-850",
+        "source/src/create_demo_animations.py:289-346"
+      ],
+      "finding": "PVT criteria drawn with fixed guides can diverge from applied specs. The eye mask label is fixed. An existing shared training PNG can enter the output manifest without lineage.",
+      "remediation": "Render from applied specs and a run-specific verified manifest.",
+      "acceptance_checks": [
+        "T23",
+        "T25"
+      ]
+    },
+    {
+      "id": "A23",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/run_rl_optimization.py:482-548,590-650,659-755",
+        "source/src/recover_signoff.py:233-257"
+      ],
+      "finding": "External reuse, reset, policy and local probes are possible origins. Historical recovery cannot bind the selected design to a checkpoint or origin trace.",
+      "remediation": "Capture candidate lineage, authenticate reuse and compare held-out policy performance.",
+      "acceptance_checks": [
+        "G6",
+        "T22"
+      ]
+    },
+    {
+      "id": "A24",
+      "severity": "critical",
+      "evidence_status": "synthetic_reproduction",
+      "locations": [
+        "source/src/run_rl_optimization.py:9-40,781-786"
+      ],
+      "finding": "The exact new-destination archive statements raise NameError for shutil.",
+      "remediation": "Use immutable run output and exercise the real archive path.",
+      "acceptance_checks": [
+        "T23"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
+    },
+    {
+      "id": "A25",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/circuit_rl_env.py:77-123",
+        "source/src/run_rl_optimization.py:833-834"
+      ],
+      "finding": "The nominal cache-miss count excludes robust, refinement and final validation cost.",
+      "remediation": "Account for every attempted analysis and separate wall cost and offline training.",
+      "acceptance_checks": [
+        "T19"
+      ]
+    },
+    {
+      "id": "A26",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/rl_agent.py:19-137",
+        "source/src/run_rl_optimization.py:603-648"
+      ],
+      "finding": "PyTorch PPO uses real gradients. It clamps the stored action for inverse tanh, computes base Gaussian entropy, merges terminal/time-limit states and discards updates below four transitions.",
+      "remediation": "Independently test density, GAE, gradients, truncation and seeded policy behavior.",
+      "acceptance_checks": [
+        "G6"
+      ]
+    },
+    {
+      "id": "A27",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/pre_rl_baseline.py:344-406,415-498,505-620"
+      ],
+      "finding": "The baseline removes stale outputs but accepts a parseable candidate from a failed batch. Circuit, scoring, bounds and sampling differ from PPO.",
+      "remediation": "Use the common evaluator and bind every candidate to its execution status.",
+      "acceptance_checks": [
+        "G6",
+        "T01",
+        "T11",
+        "T19"
+      ]
+    },
+    {
+      "id": "A28",
+      "severity": "high",
+      "evidence_status": "static_and_video_confirmation",
+      "locations": [
+        "source/src/create_search_budget_animation.py:41-66",
+        "source/src/create_demo_animations.py:90-228",
+        "demo/demo_video_instaEqualizer.mp4"
+      ],
+      "finding": "The chart presents 48/48 recorded rows as an equal budget. The source does not make counts equivalent to total simulator cost. The video chart also qualifies the comparison as an uncontrolled benchmark.",
+      "remediation": "Compare exact analysis budgets in one evaluator and preserve every failure.",
+      "acceptance_checks": [
+        "G6",
+        "T19",
+        "T25"
+      ]
+    },
+    {
+      "id": "A29",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/create_demo_animations.py:229-298,350-498"
+      ],
+      "finding": "The animator can mix history, selected result, raw curves and PVT rows from different sources. Its PVT row-count check does not prove corner identity.",
+      "remediation": "Validate run lineage and exact corner identities before rendering research claims.",
+      "acceptance_checks": [
+        "T12",
+        "T13",
+        "T25"
+      ]
+    },
+    {
+      "id": "A30",
+      "severity": "medium",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/search_metrics.py:15-24,46-91"
+      ],
+      "finding": "The common visualization score defaults missing simulation status to true and does not penalize omitted power or area.",
+      "remediation": "Require typed measurement readiness and shared immutable specs.",
+      "acceptance_checks": [
+        "T04",
+        "T14",
+        "T25"
+      ]
+    },
+    {
+      "id": "A31",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/llm_wrapper.py:310-437,515-564"
+      ],
+      "finding": "The return code and mtime checks do not bind the shared latest result to inputs and an immutable archive.",
+      "remediation": "Use unique runs and evidence-bound result display.",
+      "acceptance_checks": [
+        "T21",
+        "T22",
+        "T23"
+      ]
+    },
+    {
+      "id": "A32",
+      "severity": "high",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/test_spice_pipeline.py:1-65"
+      ],
+      "finding": "The Windows-specific RC plotting script lacks analytical assertions and stale-output isolation.",
+      "remediation": "Use isolated real Ngspice magnitude, phase and cutoff assertions.",
+      "acceptance_checks": [
+        "T06",
+        "T11"
+      ]
+    },
+    {
+      "id": "A33",
+      "severity": "medium",
+      "evidence_status": "static_confirmation",
+      "locations": [
+        "source/src/search_active_ctle.py:1-389",
+        "source/src/search_ctle_model.py:1-178",
+        "source/src/search_rc_equalizer.py:1-134",
+        "source/src/spec2eq_framework.py:1-16"
+      ],
+      "finding": "Exploratory scripts use Level-1 or passive proxies, separate metrics and fixed Windows paths. The compatibility entrypoint delegates to pre_rl_baseline.main.",
+      "remediation": "Keep exploratory material scoped and benchmark the common evaluator only.",
+      "acceptance_checks": [
+        "G0",
+        "G6"
+      ]
+    },
+    {
+      "id": "A34",
+      "severity": "high",
+      "evidence_status": "static_and_inventory_confirmation",
+      "locations": [
+        ".gitignore",
+        "requirements.txt",
+        "docs/REPRODUCIBILITY.md",
+        "README.md"
+      ],
+      "finding": "The historic tree lacks pin files, CI, a license and actual simulator raw artifacts. Ranges and sample WSL paths cannot reproduce the old environment.",
+      "remediation": "Pin tools, retain immutable evidence, and resolve contributor and dependency rights.",
+      "acceptance_checks": [
+        "G0",
+        "G1",
+        "G9",
+        "T23"
+      ]
+    },
+    {
+      "id": "A35",
+      "severity": "high",
+      "evidence_status": "historical_claims_unverified",
+      "locations": [
+        "docs/instaEquilizer_Final_Submission_Report.pdf:pp2-12",
+        "demo/demo_video_instaEqualizer.mp4",
+        "docs/evidence/"
+      ],
+      "finding": "Extracted report text and sampled visuals repeat historical numbers without available raw data to authenticate compliance, model identity, selected design lineage or full electrical validity.",
+      "remediation": "Preserve and label originals, obtain source artifacts if recoverable, and scope new displays to independently verified runs.",
+      "acceptance_checks": [
+        "G9",
+        "T13",
+        "T25"
+      ],
+      "summary_verification": "python research/audit/check_historical.py"
+    }
+  ]
+}

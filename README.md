@@ -14,4 +14,7 @@ The [original README and contributor attribution](https://github.com/Lakshya-t/i
 
 The reconstruction uses an isolated Python package under `research/instaequilizer`. The original prototype and its educational model remain available under `source/` for historical audit.
 
-See [the RC test protocol](research/rc-protocol.md) for the first reproducible simulation.
+- [Toolchain and pinned setup](research/installation.md)
+- [Historical evidence audit](research/audit/README.md)
+- [Differential RC simulation protocol](research/rc-protocol.md)
+- [Attribution and licensing](THIRD_PARTY_NOTICES.md)
