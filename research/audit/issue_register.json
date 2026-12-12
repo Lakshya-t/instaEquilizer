@@ -542,6 +542,22 @@
         "T25"
       ],
       "summary_verification": "python research/audit/check_historical.py"
+    },
+    {
+      "id": "A36",
+      "severity": "high",
+      "evidence_status": "historical_executable_reproduction",
+      "locations": [
+        "source/src/llm_wrapper.py:111-118,146-218,275-293"
+      ],
+      "finding": "Mixed requests can parse the peaking target while silently omitting power and noise constraints expressed with ASCII <. The defaults 15 mW and 1.5 mVrms survive a request for 8 mW and 1 mVrms. The same numeric limits with the word below parse correctly.",
+      "remediation": "Use a strict, explicit spec schema in research mode. If natural-language input returns, require complete parsed-constraint acknowledgement before execution.",
+      "acceptance_checks": [
+        "A31",
+        "T21",
+        "T25"
+      ],
+      "reproduction": "python research/audit/reproduce_legacy_faults.py"
     }
   ]
 }

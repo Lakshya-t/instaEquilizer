@@ -51,3 +51,9 @@ ffmpeg -hide_banner -loglevel error -i demo/demo_video_instaEqualizer.mp4 \
 ```
 
 The audit maps original source files and identified issues. Reading source, running targeted fixtures and sampling the report and video do not establish exhaustive execution-path coverage. Historical artifact recovery, confirmation of the exact report/video run, and contributor consent remain open. The original files remain retrievable as Git objects.
+
+## Additional wrapper finding
+
+A high-resolution reinspection of the historical clip showed a discrepancy at 2:03. The displayed request asked for 5 dB peaking and power below 8 mW. The adjacent offline parser panel displayed a 3 dB target and 10 mW cap. The exact original offline parser, invoked today on the displayed prompt, produces 5 dB and 8 mW. This establishes a screenshot-to-source mismatch with unknown interaction or revision history. At 2:13 and 2:23, the recorded result was explicitly labeled saved-design validation from raw-output recovery, and the optimization status was idle at 2:13. The video service confirmed an audio track, which was unavailable for content review.
+
+A separate isolated fixture reproduced A36 against the original wrapper. A request for 5 dB peaking with `power < 8 mW` and `noise < 1 mVrms` retained the default 15 mW and 1.5 mVrms caps while setting peaking to 5 dB. The only note describes peaking. Replacing the comparison signs with the word `below` produces both requested limits. This is a confirmed parser defect. It does not explain the recorded screenshot. The research CLI uses a typed configuration and bypasses the historical wrapper.

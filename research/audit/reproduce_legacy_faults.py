@@ -141,17 +141,41 @@ def check_legacy(engine, environment, scratch):
     return report
 
 
+def check_offline_limits(wrapper, scratch):
+    config = scratch / "pcie_gen2.json"
+    config.write_bytes(original_file("source/configs/pcie_gen2.json"))
+    comparator = wrapper.interpret_request(
+        "Use 5 dB peaking with power < 8 mW and noise < 1 mVrms",
+        offline=True, base_path=config,
+    )
+    words = wrapper.interpret_request(
+        "Use 5 dB peaking with power below 8 mW and noise below 1 mVrms",
+        offline=True, base_path=config,
+    )
+    keys = ("target_peaking_db", "max_power_mw", "max_input_noise_vrms")
+    result = {name: {key: output["specs"][key] for key in keys}
+              for name, output in (("comparator", comparator), ("words", words))}
+    must(result["comparator"] == dict(zip(keys, (5.0, 15.0, 0.0015)))
+         and result["words"] == dict(zip(keys, (5.0, 8.0, 0.001))),
+         "Legacy mixed comparator constraint defect did not reproduce")
+    must(len(comparator["notes"]) == 1 and "peaking" in comparator["notes"][0].lower(),
+         "Legacy parser unexpectedly warned about the omitted constraints")
+    return result
+
+
 def main():
     with TemporaryDirectory(prefix="insta-legacy-fixtures-") as location:
         scratch = Path(location)
-        module_names = ("fast_pvt_engine", "circuit_rl_env")
+        module_names = ("fast_pvt_engine", "circuit_rl_env", "llm_wrapper")
         for name in module_names:
             (scratch / f"{name}.py").write_bytes(original_file(f"source/src/{name}.py"))
         sys.path.insert(0, str(scratch))
         import circuit_rl_env
         import fast_pvt_engine
+        import llm_wrapper
 
         report = check_legacy(fast_pvt_engine, circuit_rl_env, scratch)
+        report["A36"] = check_offline_limits(llm_wrapper, scratch)
         print(json.dumps({"classification": "synthetic_and_analytical_legacy_fault_checks",
                           "results": dict(sorted(report.items()))}, indent=2, allow_nan=False))
 
