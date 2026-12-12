@@ -38,3 +38,7 @@ For the manual bridge, run [the nominal CTLE experiment](ctle-protocol.md) first
   --ngspice .venv/usr/bin/ngspice --pdk-root "$PDK_ROOT" \
   --ctle-parent "$BRIDGE_NOMINAL_REPORT"
 ```
+
+Nominal experiment `bridge-measure-v1-fc25cd9b0c714b13a1e899bcca9b3fa9` used TT, 1.8 V and 27 °C. Its physical parent is `bridge-v1-0b3918cc5aa04ea6a1cee1bd33e98027`. The 3.125 ps step run `ctle-hd3-128-339c78b9eec742faac7111bf4145a097` measured −55.09915 dBc. The 1.5625 ps step run `ctle-hd3-256-a2046e7caca044a89c4dc92bac6235e3` measured −55.09102 dBc with a 129.901 mV peak fundamental and 228.593 µV peak third harmonic, both at the differential output. Both analyses passed the transient physical checks. The HD3 difference was 0.00813 dB against the 0.5 dB numerical tolerance.
+
+Noise run `ctle-noise-e52cfea739ea4b128c6d96d2c976710c` returned 0.300673 mV RMS differential input-referred and 0.334282 mV RMS differential output over 100 kHz–2.5 GHz. The independently run AC calibration `ctle-noise-ac-096a373be0e64d39b7f3d2a4c3905fa9` confirmed exactly 1 V differential excitation and a maximum pointwise relative error of `5.56e-16` for `Sout = Sin |Vout/Vin|²`. These observations are for the nominal schematic and the stated fixture.

@@ -68,6 +68,37 @@ def independent_rc_check(run: Path) -> dict:
     }
 
 
+def independent_legacy_op_check(run: Path) -> dict:
+    """Recompute resistor currents and the supply of the A01 counterexample."""
+    metadata = verify_evidence(run)
+    if metadata["analysis"] != "legacy-op" or metadata["execution_status"] != "completed":
+        raise EvidenceError("requires a completed historical-design reproduction")
+    inputs = metadata["inputs"]
+    columns = tuple(inputs["columns"])
+    rows = read_wrdata(run / "raw.tsv", columns)
+    if len(rows) != 1:
+        raise EvidenceError("expected one legacy operating point")
+    data = dict(zip(columns, rows[0]))
+    design = inputs["design"]
+    supply, tail = data["vdd_v"], data["tail_v"]
+    rd, rs, ib = (design[key] for key in ("rd_ohm", "rs_ohm", "ibias_amp"))
+    i_load = sum((supply - data[key]) / rd for key in ("p_d_v", "n_d_v"))
+    i_tail = sum((data[key] - tail) / rs for key in ("p_s_v", "n_s_v"))
+    if not math.isclose(i_load, data["vdd_supply_a"], abs_tol=1e-7, rel_tol=0.001):
+        raise EvidenceError("load current does not reconcile with measured supply current")
+    if not math.isclose(i_tail, ib, abs_tol=1e-7, rel_tol=0.001):
+        raise EvidenceError("source resistor currents do not reconcile with the imposed current")
+    return {
+        "balanced_resistor_burden_v": ib * (rd + rs) / 2,
+        "tail_node_v": tail,
+        "load_resistor_current_a": i_load,
+        "tail_resistor_current_a": i_tail,
+        "vdd_supply_from_resistor_currents_w": supply * i_load,
+        "ideal_sink_delivered_power_w": -ib * tail,
+        "tail_below_ground": tail < -1e-3,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
@@ -75,6 +106,7 @@ def main() -> int:
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--export", type=Path)
     options.add_argument("--independent-rc", action="store_true")
+    options.add_argument("--independent-legacy-op", action="store_true")
     args = parser.parse_args()
     try:
         if args.export:
@@ -83,6 +115,8 @@ def main() -> int:
             result = verify_run(args.run, args.manifest_sha256)
             if args.independent_rc:
                 result["independent_rc"] = independent_rc_check(args.run)
+            if args.independent_legacy_op:
+                result["independent_legacy_op"] = independent_legacy_op_check(args.run)
     except (EvidenceError, OSError, json.JSONDecodeError, KeyError) as error:
         parser.exit(1, f"Evidence invalid: {error}\n")
     print(json.dumps(result, indent=2, allow_nan=False))
