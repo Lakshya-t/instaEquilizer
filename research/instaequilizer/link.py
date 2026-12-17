@@ -38,10 +38,10 @@ VECTORS = {name: expression for name, expression in MODEL_VECTORS.items()
 SAMPLES_PER_UI = round(UI_S / STEPS_S[-1])
 
 
-def _protocol_inputs(protocol_path: Path) -> dict:
-    return {
+def _protocol_inputs(protocol_path: Path, manual_version: str) -> dict:
+    protocol = {
         "protocol": PROTOCOL, "protocol_sha256": sha256(protocol_path),
-        "design": asdict(ctle.REFERENCE), "corner": asdict(ctle.Corner()),
+        "design": asdict(ctle_measure.MANUAL_VERSIONS[manual_version]), "corner": asdict(ctle.Corner()),
         "ui_s": UI_S, "edge_s": EDGE_S, "tx_peak_differential_v": TX_PEAK_V,
         "termination_each_side_ohm": channel.Z0_OHM,
         "capture_warmup_ui": WARMUP_UI, "pulse_duration_capture_ui": PULSE_UI,
@@ -53,6 +53,10 @@ def _protocol_inputs(protocol_path: Path) -> dict:
         "training_taps_v": list(TAPS_V), "jitter_rms_s": JITTER_RMS_S, "jitter_clip_s": JITTER_CLIP_S,
         "numpy_version": np.__version__, "rng": "numpy.random.PCG64",
     }
+    if manual_version == "v2":
+        protocol.update(manual_design_version=manual_version,
+                        v2_receiver_protocol_sha256=sha256(protocol_path.with_name("v2-protocol.md")))
+    return protocol
 
 
 def _qualifying_inputs() -> dict:
@@ -94,9 +98,9 @@ def _columns(witness: bool) -> tuple[str, ...]:
 
 
 def deck(profile: channel.Profile, model: Path, bits: np.ndarray, step_s: float,
-         stop_s: float, *, witness: bool) -> str:
-    """Connect the terminated differential ladder directly to canonical CTLE gates."""
-    design, corner = ctle.REFERENCE, ctle.Corner()
+         stop_s: float, *, witness: bool, manual_version: str = "v1") -> str:
+    """Connect the matched differential ladder to the selected canonical CTLE gates."""
+    design, corner = ctle_measure.MANUAL_VERSIONS[manual_version], ctle.Corner()
     times, volts = excitation(bits)
     pwl = "\n".join(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, volts, strict=True))
     vectors = dict(VECTORS)
@@ -128,8 +132,8 @@ def _parse(path: Path, step_s: float, stop_s: float, witness: bool) -> tuple[np.
     return time, values
 
 
-def _physical(time: np.ndarray, values: dict) -> dict:
-    design, corner = ctle.REFERENCE, ctle.Corner()
+def _physical(time: np.ndarray, values: dict, manual_version: str) -> dict:
+    design, corner = ctle_measure.MANUAL_VERSIONS[manual_version], ctle.Corner()
     vdd = values["vdd_v"]
     if np.max(np.abs(vdd - corner.vdd_v)) > 1e-6:
         raise EvidenceError("link transient supply differs from the physical protocol")
@@ -164,13 +168,33 @@ def _physical(time: np.ndarray, values: dict) -> dict:
             "ctle_resistor_inferred_power_w": check, "points": int(len(time))}
 
 
-def _parent_identity(m3: Path, m4: Path, identity: dict, model: Path) -> tuple[dict, float]:
-    parents = ctle_measure._verify_ctle_parent(m3, ctle.REFERENCE, ctle.Corner(), identity, model)
+def _parent_identity(
+    m3: Path, m4: Path, identity: dict, model: Path, *, manual_version: str,
+    ctle_parent_sha256: str | None, measurement_parent_sha256: str | None,
+) -> tuple[dict, float]:
+    parents = ctle_measure._verify_ctle_parent(m3, identity, model, manual_version=manual_version,
+                                              expected_sha256=ctle_parent_sha256)
+    measurement_digest = sha256(m4)
+    if (measurement_parent_sha256 is not None and measurement_digest != measurement_parent_sha256) or (
+        manual_version == "v2" and measurement_parent_sha256 is None
+    ):
+        raise EvidenceError("measurement parent digest is missing or differs from declared SHA-256")
     report = json.loads(m4.read_text())
     if (any(report[key] != value for key, value in parents.items())
             or report["hd3"]["comparison_status"] != "passed"):
         raise EvidenceError("incompatible nominal CTLE measurement parent")
     records = {}
+    if manual_version == "v2":
+        design = ctle_measure.MANUAL_VERSIONS[manual_version]
+        corner = ctle.Corner()
+        circuit = ctle.core(design, corner, model) + ctle.drive(design)
+        stop_s = (ctle_measure.SETTLING_PERIODS + 2 * ctle_measure.WINDOW_PERIODS) / ctle.NYQUIST
+        expected_decks = {
+            "ac_calibration": ctle_measure.ac_deck(circuit, ctle_measure.CTLE_SWEEP),
+            "noise": ctle_measure.noise_deck(circuit, ctle_measure.CTLE_SWEEP),
+            **{key: ctle.deck(design, corner, model, "tran", step_s=1 / (points * ctle.NYQUIST), stop_s=stop_s)
+               for key, points in zip(("hd3_coarse", "hd3_fine"), ctle_measure.HD3_STEPS_PER_PERIOD, strict=True)},
+        }
     for key, record, analysis in (("ac_calibration", report["ac_calibration"], "ctle-noise-ac"),
                                   ("noise", report["noise"], "ctle-noise"),
                                   ("hd3_coarse", report["hd3"]["coarse"], "ctle-hd3-128"),
@@ -184,6 +208,16 @@ def _parent_identity(m3: Path, m4: Path, identity: dict, model: Path) -> tuple[d
                     **parents, "pdk": identity, "experiment_id": report["experiment_id"],
                 }.items()) or json.loads((path / "metrics.json").read_text())["measurement_status"] != "valid"):
             raise EvidenceError(f"invalid CTLE measurement parent: {key}")
+        if manual_version == "v2" and (
+            manifest["inputs"].get("design") != asdict(design)
+            or manifest["inputs"].get("corner") != asdict(corner)
+            or (path / "deck.cir").read_text() != expected_decks[key]
+            or (key == "noise" and (
+                manifest["inputs"].get("ac_calibration_run") != records["ac_calibration"]["run_id"]
+                or manifest["inputs"].get("ac_calibration_manifest_sha256") != records["ac_calibration"]["manifest_sha256"]
+            ))
+        ):
+            raise EvidenceError(f"incompatible v2 measurement parent deck or AC calibration: {key}")
         records[key] = {"run_id": name, "manifest_sha256": record["manifest_sha256"]}
     _, gain = ctle_measure._measure_calibration(
         m4.parent / records["ac_calibration"]["run_id"] / "raw.tsv", ctle_measure.CTLE_SWEEP)
@@ -194,7 +228,7 @@ def _parent_identity(m3: Path, m4: Path, identity: dict, model: Path) -> tuple[d
                           ctle_measure.CTLE_SWEEP, units=PSD_UNITS)["output_noise_v_rms"]
     return {**parents, "measurement_experiment_id": report["experiment_id"],
             "measurement_runs": records, "m3_report_sha256": sha256(m3),
-            "m4_report_sha256": sha256(m4)}, rms
+            "m4_report_sha256": measurement_digest}, rms
 
 
 def _digest(bits: np.ndarray) -> str:
@@ -202,13 +236,14 @@ def _digest(bits: np.ndarray) -> str:
 
 
 def _capture(root: Path, executable: str, model: Path, inputs: dict, profile_name: str,
-             kind: str, step_s: float) -> dict:
+             kind: str, step_s: float, manual_version: str) -> dict:
     profile = channel.PROFILES[profile_name]
     witness = kind == "pulse"
     bits = np.array([1], dtype=np.int8) if witness else symbols(CHECK_SEED, CHECK_COUNT)
     stop_s = (WARMUP_UI + (PULSE_UI if witness else CHECK_COUNT + CHECK_TAIL_UI)) * UI_S
     run, metadata = execute(root, f"link-{profile_name}-{kind}",
-                            deck(profile, model, bits, step_s, stop_s, witness=witness), executable, {
+                            deck(profile, model, bits, step_s, stop_s, witness=witness,
+                                 manual_version=manual_version), executable, {
         **inputs, "profile": profile_name, "channel": asdict(profile), "kind": kind,
         "symbols_sha256": _digest(bits), "maximum_step_s": step_s, "stop_s": stop_s,
         "columns": _columns(witness), "matched_witness": witness,
@@ -217,7 +252,7 @@ def _capture(root: Path, executable: str, model: Path, inputs: dict, profile_nam
     if metadata["execution_status"] == "completed":
         try:
             time, values = _parse(run / "raw.tsv", step_s, stop_s, witness)
-            metrics.update(_physical(time, values), measurement_status="valid")
+            metrics.update(_physical(time, values, manual_version), measurement_status="valid")
         except (ArithmeticError, ValueError) as error:
             metrics.update(measurement_status="invalid", reason=str(error))
     seal(run, metadata, metrics)
@@ -228,17 +263,23 @@ def _capture(root: Path, executable: str, model: Path, inputs: dict, profile_nam
 
 
 def capture(output: Path, executable: str, pdk_root: Path, m3: Path, m4: Path,
-            workers: int) -> Path:
+            workers: int, *, manual_version: str = "v1", ctle_parent_sha256: str | None = None,
+            measurement_parent_sha256: str | None = None) -> Path:
     """Register the experiment inputs, run all SPICE probes, and retain failures."""
     identity, model = verify(pdk_root, ctle.Corner().process)
-    parents, rms = _parent_identity(m3, m4, identity, model)
-    identifier = "link-v1-" + uuid4().hex
+    parents, rms = _parent_identity(m3, m4, identity, model, manual_version=manual_version,
+                                    ctle_parent_sha256=ctle_parent_sha256,
+                                    measurement_parent_sha256=measurement_parent_sha256)
+    identifier = f"link-{manual_version}-" + uuid4().hex
     root = output.resolve() / identifier
     root.mkdir(parents=True)
     protocol_path = root / "protocol.md"
     shutil.copyfile(PROTOCOL_PATH, protocol_path)
+    if manual_version == "v2":
+        shutil.copyfile(ctle_measure.V2_PROTOCOL, root / "v2-protocol.md")
     inputs = {
-        **parents, **_protocol_inputs(protocol_path), "experiment_id": identifier, "pdk": identity, "noise_v_rms": rms,
+        **parents, **_protocol_inputs(protocol_path, manual_version),
+        "experiment_id": identifier, "pdk": identity, "noise_v_rms": rms,
     }
     prereg = root / "preregistration.json"
     write_json(prereg, {**inputs, **_qualifying_inputs(), "source": source_identity()})
@@ -248,7 +289,7 @@ def capture(output: Path, executable: str, pdk_root: Path, m3: Path, m4: Path,
         pending = {
             pool.submit(_capture, root, executable, model, {
                 **inputs, "preregistration_sha256": prereg_digest,
-            }, name, kind, step): (name, kind, step)
+            }, name, kind, step, manual_version): (name, kind, step)
             for name in channel.PROFILES
             for kind, step in (("pulse", STEPS_S[0]), ("pulse", STEPS_S[1]), ("nrz", STEPS_S[1]))
         }
@@ -418,7 +459,12 @@ def measure_capture(root: Path) -> dict:
     capture_report = root / "capture.json"
     records = json.loads(capture_report.read_text())
     prereg_digest = sha256(prereg)
-    protocol_inputs = _protocol_inputs(root / "protocol.md")
+    manual_version = registration.get("manual_design_version", "v1")
+    if manual_version not in ctle_measure.MANUAL_VERSIONS or not re.fullmatch(
+        rf"link-{manual_version}-[a-f0-9]{{32}}", root.name
+    ):
+        raise EvidenceError("invalid manual design version or link experiment identity")
+    protocol_inputs = _protocol_inputs(root / "protocol.md", manual_version)
     expected_inputs = {**protocol_inputs, **_qualifying_inputs()}
     noise_rms = registration["noise_v_rms"]
     if (registration["experiment_id"] != root.name or records["experiment_id"] != root.name
@@ -454,12 +500,15 @@ def measure_capture(root: Path) -> dict:
                         "experiment_id": root.name, "preregistration_sha256": prereg_digest,
                         "profile": name, "kind": kind, "maximum_step_s": step, "stop_s": stop_s,
                         "channel": asdict(profile), "matched_witness": witness, "columns": list(_columns(witness)),
-                        "pdk": registration["pdk"], "symbols_sha256": _digest(bits)}
+                        "pdk": registration["pdk"], "symbols_sha256": _digest(bits),
+                        "m3_report_sha256": registration["m3_report_sha256"],
+                        "m4_report_sha256": registration["m4_report_sha256"]}
             if manifest["analysis"] != analysis or any(manifest["inputs"].get(k) != v for k, v in expected.items()):
                 raise EvidenceError("incompatible link capture provenance")
             archived_deck = (run / "deck.cir").read_text()
             model = re.search(r'^\.lib "([^"\r\n]+)" tt$', archived_deck, flags=re.MULTILINE)
-            if model is None or archived_deck != deck(profile, Path(model[1]), bits, step, stop_s, witness=witness):
+            if model is None or archived_deck != deck(profile, Path(model[1]), bits, step, stop_s, witness=witness,
+                                                       manual_version=manual_version):
                 raise EvidenceError("noncanonical link capture deck")
             sealed = json.loads((run / "metrics.json").read_text())
             if (manifest["execution_status"] != "completed" or sealed["measurement_status"] != "valid"
@@ -467,7 +516,7 @@ def measure_capture(root: Path) -> dict:
                 failures.append(run_id)
                 continue
             time, values = _parse(run / "raw.tsv", step, stop_s, witness)
-            if _physical(time, values)["physical_status"] != "passed":
+            if _physical(time, values, manual_version)["physical_status"] != "passed":
                 failures.append(run_id)
             else:
                 profile_raw[kind, step] = time, values
@@ -482,10 +531,13 @@ def measure_capture(root: Path) -> dict:
         else:
             status = "valid" if qualification["qualification_status"] == "passed" else "diagnostic_unqualified_pulse_model"
             by_profile[name] = {**qualification, **results, "receiver_status": status}
-    return {"experiment_id": root.name, "protocol": PROTOCOL, "scope": "nominal_spice_pulse_superposition",
-            "spec_status": "not_assessed", "capture_sha256": sha256(capture_report),
-            "preregistration_sha256": prereg_digest, "scoring_source": source_identity(),
-            "profiles": by_profile}
+    result = {"experiment_id": root.name, "protocol": PROTOCOL, "scope": "nominal_spice_pulse_superposition",
+              "spec_status": "not_assessed", "capture_sha256": sha256(capture_report),
+              "preregistration_sha256": prereg_digest, "scoring_source": source_identity(),
+              "profiles": by_profile}
+    if manual_version == "v2":
+        result["manual_design_version"] = manual_version
+    return result
 
 
 def main() -> int:
@@ -494,6 +546,10 @@ def main() -> int:
     parser.add_argument("--pdk-root", type=Path)
     parser.add_argument("--ctle-parent", type=Path)
     parser.add_argument("--measurement-parent", type=Path)
+    parser.add_argument("--ctle-parent-sha256", help="expected manual-bridge report digest, required for v2")
+    parser.add_argument("--measurement-parent-sha256", help="expected measurement report digest, required for v2")
+    parser.add_argument("--manual-version", choices=tuple(ctle_measure.MANUAL_VERSIONS), default="v1",
+                        help="manual design for a new capture")
     parser.add_argument("--output", type=Path, default=Path("results/research"))
     parser.add_argument("--workers", type=int, choices=(1, 2), default=2)
     mode = parser.add_mutually_exclusive_group()
@@ -502,9 +558,16 @@ def main() -> int:
     args = parser.parse_args()
     if args.measure_capture is None and not all((args.pdk_root, args.ctle_parent, args.measurement_parent)):
         parser.error("capture requires --pdk-root, --ctle-parent and --measurement-parent")
+    if args.measure_capture is None and args.manual_version == "v2" and not all((
+        args.ctle_parent_sha256, args.measurement_parent_sha256,
+    )):
+        parser.error("v2 capture requires --ctle-parent-sha256 and --measurement-parent-sha256")
     try:
         path = args.measure_capture or capture(args.output, args.ngspice, args.pdk_root, args.ctle_parent,
-                                               args.measurement_parent, args.workers)
+                                               args.measurement_parent, args.workers,
+                                               manual_version=args.manual_version,
+                                               ctle_parent_sha256=args.ctle_parent_sha256,
+                                               measurement_parent_sha256=args.measurement_parent_sha256)
         if args.capture_only:
             captures = json.loads((path / "capture.json").read_text())["captures"]
             print(path)

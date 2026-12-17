@@ -13,7 +13,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from . import ctle
+from . import bias_revision, ctle
 from .metrics import (
     MAX_HD3_DELTA_DB, PSD_UNITS, SETTLING_PERIODS, WINDOW_PERIODS, NoiseSweep,
     integrate_noise, measure_hd3,
@@ -34,6 +34,8 @@ BOLTZMANN_J_PER_K = 1.380649e-23
 THERMAL_TOLERANCE = 0.005
 CTLE_SWEEP = NoiseSweep(1e5, 1e10, 100, 1e5, 2.5e9)
 HD3_STEPS_PER_PERIOD = (128, 256)
+MANUAL_VERSIONS = {"v1": ctle.REFERENCE, "v2": bias_revision.REVISED}
+V2_PROTOCOL = Path(__file__).resolve().parents[1] / "bias-revision-receiver-protocol.md"
 THERMAL_CORE = f"""Independent differential resistor thermal noise reference v1
 .temp {THERMAL_TEMP_C}
 Vdrive vid 0 AC 1
@@ -191,11 +193,26 @@ def _report_entry(path: Path, result: dict) -> dict:
 
 
 def _verify_ctle_parent(
-    report_path: Path, design: ctle.Design, corner: ctle.Corner, identity: dict, model: Path,
+    report_path: Path, identity: dict, model: Path, *, manual_version: str = "v1",
+    expected_sha256: str | None = None,
 ) -> dict:
+    design, corner = MANUAL_VERSIONS[manual_version], ctle.Corner()
+    digest = sha256(report_path)
+    if (expected_sha256 is not None and digest != expected_sha256) or (
+        manual_version == "v2" and expected_sha256 is None
+    ):
+        raise EvidenceError("manual CTLE parent report digest is missing or differs from the declared SHA-256")
     report = json.loads(report_path.read_text())
-    if report["scope"] != "nominal_and_control" or report["design"] != asdict(design):
+    scope = "nominal_and_control" if manual_version == "v1" else "nominal_and_five_prior_op_failures_only"
+    if report["scope"] != scope or report["design"] != asdict(design):
         raise EvidenceError("requires the nominal manual-bridge report")
+    if manual_version == "v2" and (
+        not re.fullmatch(r"bridge-bias-v2-[a-f0-9]{32}", report["experiment_id"])
+        or report["protocol_sha256"] != sha256(bias_revision.PROTOCOL)
+        or report["subset_screen_status"] != "passed"
+        or not bias_revision.screen_met(report["runs"])
+    ):
+        raise EvidenceError("requires the sealed six-point v2 common-mode revision report")
     nominal = [item for item in report["runs"] if item["corner"] == asdict(corner)]
     if len(nominal) != 1:
         raise EvidenceError("requires exactly one nominal manual CTLE corner")
@@ -236,7 +253,11 @@ def _verify_ctle_parent(
         else:
             ctle.measure_ac(path / "raw.tsv", design)
         parents[analysis] = {"run_id": run_id, "manifest_sha256": manifest_digest}
-    return {"ctle_parent_experiment_id": report["experiment_id"], "ctle_parent_runs": parents}
+    result = {"ctle_parent_experiment_id": report["experiment_id"], "ctle_parent_runs": parents}
+    if manual_version == "v2":
+        result.update(manual_design_version=manual_version, ctle_parent_report_sha256=digest,
+                      v2_receiver_protocol_sha256=sha256(V2_PROTOCOL))
+    return result
 
 
 def _run_hd3(
@@ -284,12 +305,16 @@ def _run_hd3(
     return {"coarse": coarse, "fine": fine, **comparison}
 
 
-def run_ctle_reference(root: Path, executable: str, pdk_root: Path, parent_report: Path) -> dict:
-    """Measure the manual reference after authenticating nominal M3 parent evidence."""
-    design, corner = ctle.REFERENCE, ctle.Corner()
+def run_ctle_reference(
+    root: Path, executable: str, pdk_root: Path, parent_report: Path, *, manual_version: str = "v1",
+    expected_parent_sha256: str | None = None,
+) -> dict:
+    """Measure a versioned manual design after authenticating nominal M3 evidence."""
+    design, corner = MANUAL_VERSIONS[manual_version], ctle.Corner()
     identity, model = verify(pdk_root, corner.process)
-    parents = _verify_ctle_parent(parent_report, design, corner, identity, model)
-    experiment_id = f"bridge-measure-v1-{uuid4().hex}"
+    parents = _verify_ctle_parent(parent_report, identity, model, manual_version=manual_version,
+                                  expected_sha256=expected_parent_sha256)
+    experiment_id = f"bridge-measure-{manual_version}-{uuid4().hex}"
     inputs = {
         **parents, "evidence_class": "schematic_manual_bridge", "experiment_id": experiment_id,
         "design": asdict(design), "corner": asdict(corner), "pdk": identity,
@@ -314,12 +339,20 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("results/research"))
     parser.add_argument("--pdk-root", type=Path)
     parser.add_argument("--ctle-parent", type=Path, help="nominal manual-bridge report JSON")
+    parser.add_argument("--ctle-parent-sha256", help="expected manual-bridge report digest, required for v2")
+    parser.add_argument("--manual-version", choices=tuple(MANUAL_VERSIONS), default="v1")
     args = parser.parse_args()
     if bool(args.ctle_parent) != bool(args.pdk_root):
         parser.error("--ctle-parent and --pdk-root must be supplied together")
+    if args.manual_version == "v2" and (not args.ctle_parent or not args.ctle_parent_sha256):
+        parser.error("v2 requires the --ctle-parent report and --ctle-parent-sha256")
+    if args.ctle_parent_sha256 and not args.ctle_parent:
+        parser.error("--ctle-parent-sha256 requires --ctle-parent")
     if args.ctle_parent:
         try:
-            result = run_ctle_reference(args.output, args.ngspice, args.pdk_root, args.ctle_parent)
+            result = run_ctle_reference(args.output, args.ngspice, args.pdk_root, args.ctle_parent,
+                                        manual_version=args.manual_version,
+                                        expected_parent_sha256=args.ctle_parent_sha256)
         except (OSError, ValueError, KeyError, TypeError) as error:
             parser.exit(1, f"CTLE measurement unavailable: {error}\n")
         valid = (result["hd3"]["comparison_status"] == "passed"

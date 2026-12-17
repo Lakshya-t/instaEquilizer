@@ -2,10 +2,11 @@
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from research.instaequilizer import channel, link, receiver
+from research.instaequilizer import channel, ctle_measure, link, receiver
 from research.instaequilizer.spice import EvidenceError
 
 
@@ -57,6 +58,23 @@ class LinkTests(unittest.TestCase):
             self.assertIn(f"Vgq{side} in{side} gq{side} 0", netlist)
             self.assertIn(f"Cl{side} out{side} 0 2.5e-13", netlist)
         self.assertIn("let witness_v = v(wp)-v(wn)", netlist)
+
+    def test_v2_changes_only_the_matched_common_mode_fixture(self):
+        args = (channel.PROFILES["lower-loss"], Path("/model/sky130.lib.spice"),
+                np.array([1], dtype=np.int8), link.STEPS_S[-1], 4.2e-9)
+        v1 = link.deck(*args, witness=True)
+        v2 = link.deck(*args, witness=True, manual_version="v2")
+        self.assertIn("Vcm cm 0 1.3\n", v2)
+        self.assertEqual(v1, v2.replace("Vcm cm 0 1.3\n", "Vcm cm 0 1.2\n"))
+
+    def test_v2_fails_closed_on_missing_or_wrong_parent_digest(self):
+        with TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text("{}")
+            for digest in (None, "0" * 64):
+                with self.subTest(digest=digest), self.assertRaisesRegex(EvidenceError, "digest"):
+                    ctle_measure._verify_ctle_parent(report, {}, Path("/model"), manual_version="v2",
+                                                     expected_sha256=digest)
 
 
 if __name__ == "__main__":
