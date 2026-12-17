@@ -1,11 +1,11 @@
 # Controlled CTLE optimization protocol draft
 
-Freeze a versioned experiment before any circuit search. The current evaluator
-and ledger accept only a synthetic fixture runner. Its results are software
-test artifacts. Circuit optimization requires verified linked M5 measurements,
-a frozen target spec and bounds, and a real Ngspice adapter that binds each
-analysis to its exact deck, authenticated model and sealed run. Record the
-adapter verification and all specification decisions before launching a method.
+Freeze a versioned experiment before any circuit search. The evaluator ledger
+records either authenticated Ngspice execution or synthetic fixture mode.
+Synthetic outcomes are software test artifacts. Circuit optimization requires
+verified linked M5 measurements, a frozen target spec and bounds, and a declared
+Ngspice executable and SKY130A model lock. Record the adapter verification and
+all specification decisions before launching a method.
 
 ## Common evaluation
 
@@ -14,7 +14,7 @@ drive and loads, measurement routines and analysis plans across methods in each
 comparison. Freeze the corner triples and all limits, including inequality
 directions, in a shared specification. Consistency checks derive UI and
 Nyquist from the bitrate. The current AC and tone benches use 5 Gb/s. The
-synthetic evaluator holds only OP, AC and tone analysis cases, so its feasibility
+evaluator holds only OP, AC and tone analysis cases, so its feasibility
 status applies to its declared screen and `release_status` remains `not_assessed`.
 Add linked receiver, HD3 convergence and calibrated noise to a versioned
 analysis plan before a final-validation or release claim. For full PVT
@@ -26,9 +26,21 @@ must pass at every required corner. Rank feasible candidates by the worst
 corner of the prespecified objective. For minimization that means the maximum
 across corners, and for maximization the minimum. Keep failed and infeasible
 candidates in the journal without a numeric quality rank. Use immutable
-archives and independently check selected metrics from their raw data. A
-real adapter must verify that the run, deck, process/supply/temperature triple,
-model and analysis all match the requested case before claiming provenance.
+archives and independently check selected metrics from their raw data.
+
+The authenticated adapter verifies the PDK include closure against the declared
+lock before and after Ngspice execution. It verifies the executable hash before
+the version probe, before analysis and after execution. It seals the run,
+checks the manifest against the live record, verifies the exact requested
+inputs and canonical deck, and remeasures the sealed raw data. Every analysis
+records its request number, phase, physical key and a unique candidate
+experiment ID. A downstream case links to the operating point from the same
+request and corner by both run ID and manifest hash. An authentic OP failure
+remains linked, and the downstream measurement omits any comparison based on
+that failed operating point. Unauthenticated OP evidence prevents downstream
+execution for its corner. The journal records actual version and analysis
+process starts separately and reports subprocess CPU time as unknown when it
+was unmeasured.
 
 Canonical keys include the actual bridge design, the frozen specification and
 case order, the evaluator version, the model lock hash and the simulator hash.

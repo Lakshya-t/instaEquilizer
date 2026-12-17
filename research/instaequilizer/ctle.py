@@ -333,20 +333,42 @@ def measure_ac(path: Path, design: Design, op: dict | None = None) -> dict:
     return result
 
 
+def analysis_inputs(design: Design, corner: Corner, analysis: str,
+                    experiment_id: str, identity: dict) -> dict:
+    """Canonical declaration for the direct-drive CTLE analyses."""
+    columns = AC_COLUMNS if analysis == "ac" else (
+        "scale_v" if analysis == "op" else "time", *_vectors(analysis),
+    )
+    return {
+        "experiment_id": experiment_id, "protocol_version": 1,
+        "evidence_class": "schematic_manual_bridge", "design": asdict(design),
+        "corner": asdict(corner), "pdk": identity, "columns": list(columns),
+    }
+
+
+def measure_analysis(path: Path, design: Design, corner: Corner, analysis: str,
+                     execution_status: str, op: dict | None = None) -> dict:
+    """Measure raw data using the same routines in live execution and evidence checks."""
+    result = {"physical_status": "not_run", "spec_status": "not_assessed",
+              "measurement_status": "not_run"}
+    if execution_status == "completed":
+        try:
+            measured = measure_ac(path, design, op) if analysis == "ac" else measure_bias(path, design, corner, analysis)
+            json.dumps(measured, allow_nan=False)
+        except (ArithmeticError, ValueError) as error:
+            result.update(measurement_status="invalid", reason=str(error))
+        else:
+            result.update(measurement_status="valid", **measured)
+    return result
+
+
 def run(
     root: Path, executable: str, pdk_root: Path, design: Design, corner: Corner,
     analysis: str, experiment_id: str, op_run: Path | None = None,
 ) -> tuple[Path, dict]:
     """One isolated analysis. Link comparisons only to the same experiment and OP."""
     identity, model = verify(pdk_root, corner.process)
-    columns = AC_COLUMNS if analysis == "ac" else (
-        "scale_v" if analysis == "op" else "time", *_vectors(analysis),
-    )
-    inputs = {
-        "experiment_id": experiment_id, "protocol_version": 1,
-        "evidence_class": "schematic_manual_bridge", "design": asdict(design),
-        "corner": asdict(corner), "pdk": identity, "columns": columns,
-    }
+    inputs = analysis_inputs(design, corner, analysis, experiment_id, identity)
     op = None
     if op_run is not None:
         parent = verify_evidence(op_run)
@@ -367,20 +389,8 @@ def run(
         root, "ctle-" + analysis, deck(design, corner, model, analysis), executable, inputs,
         timeout=120,
     )
-    result = {"physical_status": "not_run", "spec_status": "not_assessed",
-              "measurement_status": "not_run"}
-    if metadata["execution_status"] == "completed":
-        path = directory / "raw.tsv"
-        try:
-            if analysis == "ac":
-                measured = measure_ac(path, design, op)
-            else:
-                measured = measure_bias(path, design, corner, analysis)
-            json.dumps(measured, allow_nan=False)
-        except (ArithmeticError, ValueError) as error:
-            result.update(measurement_status="invalid", reason=str(error))
-        else:
-            result.update(measurement_status="valid", **measured)
+    result = measure_analysis(directory / "raw.tsv", design, corner, analysis,
+                              metadata["execution_status"], op)
     seal(directory, metadata, result)
     return directory, {**result, "execution_status": metadata["execution_status"],
                        "execution_failure_reason": metadata["failure_reason"]}

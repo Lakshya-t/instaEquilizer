@@ -8,12 +8,16 @@ import re
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass, fields, replace
+from functools import partial
 from pathlib import Path
 from threading import Lock
-from typing import Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Callable, Iterable, Mapping
 
 from .ctle import Corner, Design
 from .spec import METRICS, EvaluationSpec, finite, metric_value
+
+if TYPE_CHECKING:
+    from .ctle_adapter import CTLEAdapter
 
 PHASES = ("training", "search", "validation")
 ORIGINS = {
@@ -216,15 +220,15 @@ def assess(spec: EvaluationSpec, outcomes: Iterable[AnalysisOutcome]) -> Assessm
 class Evaluator:
     """Serial scheduler for one method and seed with an exclusive append-only journal.
 
-    The runner is injected for synthetic fixtures. A future real adapter must
-    verify the frozen circuit/evidence bindings before reporting verified provenance.
+    The ledger declares authenticated execution or synthetic fixture mode.
     The journal preserves interrupted attempts without inferring subprocess counts.
     """
 
     def __init__(
         self, path: Path, spec: EvaluationSpec, budgets: Mapping[str, Budget], *,
         method: str, seed: int, pdk_sha256: str, tool_sha256: str,
-        synthetic_runner: Callable[[Design, Corner, str], AnalysisOutcome],
+        synthetic_runner: Callable[[Design, Corner, str], AnalysisOutcome] | None = None,
+        authenticated_adapter: CTLEAdapter | None = None,
     ):
         self._spec = EvaluationSpec.from_mapping(spec.as_mapping())
         if set(budgets) != set(PHASES) or any(not isinstance(b, Budget) for b in budgets.values()):
@@ -233,9 +237,24 @@ class Evaluator:
             raise ValueError("require method and a nonnegative integer seed")
         _require_digest("pdk_sha256", pdk_sha256)
         _require_digest("tool_sha256", tool_sha256)
+        if (synthetic_runner is None) == (authenticated_adapter is None):
+            raise ValueError("choose exactly one synthetic runner or authenticated CTLE adapter")
+        if authenticated_adapter is not None:
+            from .ctle_adapter import MODE, CTLEAdapter
+
+            if type(authenticated_adapter) is not CTLEAdapter:
+                raise ValueError("authenticated mode requires CTLEAdapter")
+            if authenticated_adapter.pins != (pdk_sha256, tool_sha256):
+                raise ValueError("adapter pins must match the declared ledger identities")
+            evidence_class, mode = MODE, "authenticated"
+        else:
+            if not callable(synthetic_runner):
+                raise ValueError("synthetic runner must be callable")
+            evidence_class, mode = "synthetic_fixture", "synthetic"
         self._pdk_sha256, self._tool_sha256 = pdk_sha256, tool_sha256
         self._budgets, self._method, self._seed = dict(budgets), method, seed
-        self._runner = synthetic_runner
+        self._synthetic_runner = synthetic_runner
+        self._adapter = authenticated_adapter
         self._path = path
         self._lock = Lock()
         self._requests: dict[int, tuple[str, str]] = {}
@@ -247,7 +266,7 @@ class Evaluator:
         self._request_id = 0
         with path.open("x", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "header", "evaluator": VERSION, "scope": "ctle_screen",
-                                     "evidence_class": "synthetic_fixture",
+                                     "evidence_class": evidence_class, "mode": mode,
                                      "method": method, "seed": seed, "spec": self.spec.as_mapping(),
                                      "budgets": {phase: asdict(budgets[phase]) for phase in PHASES},
                                      "pdk_sha256": pdk_sha256, "tool_sha256": tool_sha256},
@@ -327,7 +346,9 @@ class Evaluator:
             return EvaluationReceipt(request, key, assessment, parent)
         self._unique[phase].add(key)
         counts["physical_evaluations"] += 1
-        outcomes = [self._attempt(request, phase, proposal.design, corner, analysis)
+        runner = (self._adapter.candidate(proposal.design, request, phase, key) if self._adapter
+                  else partial(self._synthetic_runner, proposal.design))
+        outcomes = [self._attempt(request, phase, runner, corner, analysis)
                     for corner, analysis in plan]
         assessment = assess(self.spec, outcomes)
         counts[f"assessment_{assessment.status}"] += 1
@@ -337,7 +358,8 @@ class Evaluator:
             self._cache[phase, key] = request, assessment
         return EvaluationReceipt(request, key, assessment)
 
-    def _attempt(self, request: int, phase: str, design: Design, corner: Corner, analysis: str) -> AnalysisOutcome:
+    def _attempt(self, request: int, phase: str, runner: Callable[[Corner, str], AnalysisOutcome],
+                 corner: Corner, analysis: str) -> AnalysisOutcome:
         counts = self._counts[phase]
         critical = corner in self.spec.critical_corners
         self._append("analysis_attempt", request, phase, corner=asdict(corner), analysis=analysis,
@@ -348,7 +370,7 @@ class Evaluator:
             counts["critical_corner_evaluations"] += int(critical)
         started, caller_cpu = time.monotonic(), time.process_time()
         try:
-            outcome = self._runner(design, corner, analysis)
+            outcome = runner(corner, analysis)
             if not isinstance(outcome, AnalysisOutcome):
                 raise ValueError("runner must return AnalysisOutcome")
             if any(type(n) is not int or n not in (0, 1)

@@ -60,14 +60,28 @@ def source_identity() -> dict:
     }
 
 
-def _resolve(executable: str) -> Path:
+def resolve_executable(executable: str) -> Path:
     if os.sep in executable:
         return Path(executable).resolve()
     return Path(shutil.which(executable) or executable).resolve()
 
 
+def _capture(args: list[str], run: Path, env: dict, timeout: float,
+             metadata: dict, launched_key: str) -> subprocess.CompletedProcess:
+    with subprocess.Popen(args, cwd=run, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        metadata[launched_key] = True
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+
 def execute(
-    root: Path, name: str, deck: str, executable: str, inputs: dict, timeout: float = 60
+    root: Path, name: str, deck: str, executable: str, inputs: dict, timeout: float = 60, *,
+    expected_tool_sha256: str | None = None,
 ) -> tuple[Path, dict]:
     """Return the isolated directory and metadata even when analysis fails.
 
@@ -82,7 +96,7 @@ def execute(
     run = root.resolve() / run_id
     run.mkdir(parents=True)
     (run / "deck.cir").write_text(deck, encoding="utf-8")
-    exe = _resolve(executable)
+    exe = resolve_executable(executable)
     args = [str(exe), "-n", "-b", "deck.cir"]
     env = {**os.environ, "LC_ALL": "C", "OMP_NUM_THREADS": "1"}
     metadata = {
@@ -97,6 +111,7 @@ def execute(
         "tool_sha256": None,
         "version": None,
         "version_stderr": None,
+        "version_exit_code": None,
         "timeout_seconds": timeout,
         "controlled_environment": {"LC_ALL": "C", "OMP_NUM_THREADS": "1"},
         "inputs": inputs,
@@ -104,20 +119,27 @@ def execute(
         "execution_status": "failed",
         "failure_reason": None,
         "analysis_subprocess_attempted": False,
+        "analysis_subprocess_started": False,
+        "version_subprocess_started": False,
     }
     stdout, stderr = b"", b""
     start = time.monotonic()
     try:
         metadata["tool_sha256"] = sha256(exe)
-        version = subprocess.run(
-            [str(exe), "-n", "-v"], cwd=run, env=env, capture_output=True, timeout=timeout
+        if expected_tool_sha256 is not None and metadata["tool_sha256"] != expected_tool_sha256:
+            raise EvidenceError("Ngspice executable SHA-256 differs from the declared pin")
+        version = _capture(
+            [str(exe), "-n", "-v"], run, env, timeout, metadata, "version_subprocess_started",
         )
+        metadata["version_exit_code"] = version.returncode
         metadata["version"] = version.stdout.decode(errors="replace")
         metadata["version_stderr"] = version.stderr.decode(errors="replace")
         if version.returncode or not re.search(r"\bngspice-\d", metadata["version"]):
             raise EvidenceError("Ngspice version probe failed")
+        if expected_tool_sha256 is not None and sha256(exe) != expected_tool_sha256:
+            raise EvidenceError("Ngspice executable changed during the version probe")
         metadata["analysis_subprocess_attempted"] = True
-        result = subprocess.run(args, cwd=run, env=env, capture_output=True, timeout=timeout)
+        result = _capture(args, run, env, timeout, metadata, "analysis_subprocess_started")
         stdout, stderr = result.stdout, result.stderr
         metadata["exit_code"] = result.returncode
         if result.returncode:
@@ -137,7 +159,7 @@ def execute(
     return run, metadata
 
 
-def seal(run: Path, metadata: dict, metrics: dict) -> None:
+def seal(run: Path, metadata: dict, metrics: dict) -> dict:
     """Bind the declared deck, outputs and metrics to a single run manifest."""
     write_json(run / "metrics.json", metrics)
     present = {p.name for p in run.iterdir()}
@@ -147,13 +169,15 @@ def seal(run: Path, metadata: dict, metrics: dict) -> None:
     temporary = run / ".manifest.tmp"
     write_json(temporary, manifest)
     temporary.rename(run / "manifest.json")
+    return manifest
 
 
 def verify_evidence(run: Path) -> dict:
     """Check archived file integrity. A manifest must be trusted externally."""
     manifest = json.loads((run / "manifest.json").read_text())
     present = {p.name for p in run.iterdir()} - {"manifest.json"}
-    if manifest.get("schema") != EVIDENCE_SCHEMA or manifest.get("run_id") != run.name:
+    if (not isinstance(manifest, dict) or manifest.get("schema") != EVIDENCE_SCHEMA
+            or manifest.get("run_id") != run.name):
         raise EvidenceError("run identity or schema mismatch")
     hashes = manifest.get("sha256")
     if not isinstance(hashes, dict) or set(hashes) != present or not REQUIRED <= present <= FILES:
