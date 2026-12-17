@@ -92,3 +92,18 @@ runs=$(mktemp -d results/grid-check.XXXXXXXX)
 .venv/bin/python -m research.audit.check_bias_grid "$grid" c36ce2b99d8071e56643fc2bb256d6ec7eb3c1de01adae00ac788a69d561b8f9 --runs "$runs"
 .venv/bin/python -m unittest discover -s tests/audit -v
 ```
+
+## Corner map
+
+The figure compares the smaller of the two sink VDS−VDSAT margins per operating point. It uses the same color scale for both designs.
+
+![Reserves for the 45 v1 and v2 operating points](evidence/bias-grid-sink-reserve.png)
+
+Reproduce with Matplotlib 3.10.8 using the two extracted aggregate reports.
+
+```sh
+MPLBACKEND=Agg MPLCONFIGDIR="$PWD/results/mpl-config" python3 -m research.plot_bias_grid \
+  results/research/bridge-v1-8e516c1c1fca4d258358b1f98e2567f1.json \
+  results/research/bridge-grid-v2-1d663e19bae04f15b1c872003e1d9651.json \
+  results/bias-grid-sink-reserve.png
+```
