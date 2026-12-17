@@ -12,6 +12,16 @@ LOCK_PATH = Path(__file__).resolve().parents[1] / "pdk-lock.json"
 DIRECTIVES = re.compile(rb"^[ \t]*\.(include|inc|lib|endl)\b([^\r\n]*)", re.I | re.M)
 SECTION_NAME = re.compile(rb"[a-z0-9_]+", re.I)
 QUOTED_PATH = re.compile(rb'"([!-~]+)"')
+STATISTICAL_SECTIONS = {
+    "tt_mm": {
+        "file_count": 170,
+        "sha256": "981ffe5b30e4d347081e38c8fe83a12c27bdfc75915973080547cd8df84c56d3",
+    },
+    "mc": {
+        "file_count": 123,
+        "sha256": "313973b37fd073e4cb2af250a0fc8a8f53f53fb5c3980749855f767c6ea2d9f7",
+    },
+}
 
 
 class PdkValidationError(ValueError):
@@ -102,13 +112,23 @@ def verify(pdk_root: Path, corner: str) -> tuple[dict, Path]:
     JSON serializable and includes the relative file hashes of the selected
     closure and the full library that Ngspice pre-reads.
     """
+    return _verify(pdk_root, corner)
+
+
+def verify_statistical(pdk_root: Path, section: str) -> tuple[dict, Path]:
+    """Authenticate an explicitly supported statistical library section."""
+    return _verify(pdk_root, section, statistical=True)
+
+
+def _verify(pdk_root: Path, corner: str, statistical: bool = False) -> tuple[dict, Path]:
     try:
         policy_bytes = LOCK_PATH.read_bytes()
         policy = json.loads(policy_bytes)
         if policy["schema"] != 1:
             raise PdkValidationError("unsupported PDK lock schema")
         corner = corner.lower()
-        if corner not in policy["corners"]:
+        sections = STATISTICAL_SECTIONS if statistical else policy["corners"]
+        if corner not in sections:
             raise PdkValidationError(f"unsupported PDK corner: {corner!r}")
         root = pdk_root.resolve(strict=True)
         if not root.is_dir():
@@ -124,7 +144,7 @@ def verify(pdk_root: Path, corner: str) -> tuple[dict, Path]:
             raise PdkValidationError("pre-read model library differs from the release lock")
         files = _model_closure(root, entrypoint, corner, library_files)
         digest = _closure_digest(files)
-        if {"file_count": len(files), "sha256": digest} != policy["corners"][corner]:
+        if {"file_count": len(files), "sha256": digest} != sections[corner]:
             raise PdkValidationError(f"model include closure differs for corner {corner}")
     except (OSError, RuntimeError, KeyError, TypeError, json.JSONDecodeError) as error:
         raise PdkValidationError(f"cannot verify official PDK: {error}") from error
