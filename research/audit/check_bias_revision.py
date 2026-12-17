@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .check_new_evidence import LOCK, SCREEN_SHA, ac, read_run, require, sha
+from .check_new_evidence import LOCK, SCREEN_SHA, ac, physical, read_run, require, sha
 
 EXPERIMENT = "bridge-bias-v2-67cac16f393549a0a9b9791d8d03c94c"
 REPORT_SHA = "ab697bda1d94dbeb29fce9c3a5459df353c131aac27d65f86914c086f052e790"
@@ -52,7 +52,7 @@ def headroom(raw, logged, vdd):
             "reference_mv": margins["ref"] * 1e3, "physical_status": logged["physical_status"]}
 
 
-def replay(root, row, point, *, op_ac_source=None):
+def replay(root, row, point, *, op_ac_source=None, expect_dynamic_gmin=False):
     """Replay the original three records or an explicitly sourced OP/AC pair."""
     kinds = tuple(NOMINAL_DECKS) if op_ac_source is None else ("op", "ac")
     source = EXPERIMENT if op_ac_source is None else op_ac_source
@@ -66,7 +66,8 @@ def replay(root, row, point, *, op_ac_source=None):
         record = row["analyses"][kind]
         folder = root / record["run_id"]
         require(sha(folder / "manifest.json") == record["manifest_sha256"], "manifest")
-        manifest, raw, metrics = read_run(folder, TOOL_SHA, temp)
+        manifest, raw, metrics = read_run(folder, TOOL_SHA, temp,
+                                          expect_dynamic_gmin=expect_dynamic_gmin)
         inputs = manifest["inputs"]
         require(inputs["experiment_id"] == source and inputs["corner"] == corner and
                 manifest["analysis"] == "ctle-" + kind and metrics["measurement_status"] == "valid"
@@ -84,6 +85,15 @@ def replay(root, row, point, *, op_ac_source=None):
             require(deck.count(actual + "\n") == 1, "fixture")
             deck = deck.replace(actual + "\n", old + "\n")
         require(hashlib.sha256(deck.encode()).hexdigest() == reference, "v1 deck mismatch")
+        if kind == "op":
+            physical(raw, metrics, vdd, screen=True)
+            require(metrics["points"] == 1 and raw["scale_v"].item() == raw["vdd_v"].item() and
+                    all(metrics["operating_point"][k] == v.item()
+                        for k, v in raw.items() if k != "scale_v"),
+                    "reported OP data")
+        if kind == "ac":
+            require(metrics["physical_status"] == "not_run" and metrics["points"] == 501,
+                    "AC scope or length")
         result[kind] = ac(raw, metrics) if kind == "ac" else headroom(raw, metrics, vdd)
     return result
 

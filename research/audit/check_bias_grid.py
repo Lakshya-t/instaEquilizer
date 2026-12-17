@@ -6,7 +6,37 @@ from pathlib import Path
 import re
 
 from . import check_bias_revision as subset
-from .check_new_evidence import LOCK, grid, model_check, require, sha
+from .check_new_evidence import DYNAMIC_GMIN, LOCK, SPINIT, grid, model_check, require, sha
+
+
+def check_stdout(folder, kind, temperature):
+    """Match the complete batch transcript for this frozen OP/AC fixture."""
+    reference, count = {"op": ("0.00000e+00", 1), "ac": ("1.00000e+06", 501)}[kind]
+    expected = [
+        "Note: No compatibility mode selected!",
+        "Circuit: sky130 manual bridge ctle v1",
+        f"Doing analysis at TEMP = {temperature:.6f} and TNOM = 27.000000",
+        "Using SPARSE 1.3 as Direct Linear Solver",
+        f" Reference value :  {reference}",
+        f"No. of Data Rows : {count}",
+        "ngspice-44.2 done",
+    ]
+    lines = (folder / "stdout.txt").read_text().splitlines()
+    require([line for line in lines if line] == expected, f"{folder.name}: unexpected stdout")
+
+
+def replay_pair(root, row, point):
+    """Require matching solver transcripts in the pinned continuation."""
+    source = row["source_experiment_id"]
+    pair = {kind: ref["run_id"] for kind, ref in row["analyses"].items()}
+    for kind, name in pair.items():
+        check_stdout(root / name, kind, point[2])
+    # The six earlier pairs have the original, stricter stderr expectation.
+    # Replay checks both exact stderr payloads and hashes, including the OP.
+    gmin = (source != subset.EXPERIMENT and
+            (root / pair["op"] / "stderr.txt").read_bytes() == (SPINIT + DYNAMIC_GMIN).encode())
+    values = subset.replay(root, row, point, op_ac_source=source, expect_dynamic_gmin=gmin)
+    return values, pair if gmin else None
 
 
 def journal_entries(path, report):
@@ -36,7 +66,9 @@ def check(root, tools, experiment, digest):
     require(report["design"] == prior["design"], "design change")
     pairs = dict(zip(subset.POINTS, prior["runs"], strict=True))
     pending = journal_entries(root / f"{experiment}.jsonl", report)
-    seen, models, failures, rows = set(), {}, [], []
+    require(sha(tools / "ngspice/usr/bin/ngspice") == subset.TOOL_SHA, "binary identity")
+    seen, models = set(), {}
+    failures, rows, stepped = [], [], []
     for point, row in grid(report["runs"]).items():
         process = point[0]
         source = subset.EXPERIMENT if point in pairs else experiment
@@ -59,8 +91,12 @@ def check(root, tools, experiment, digest):
                 model_check(identity, tools, process)
                 models[process] = identity
             require(models[process] == identity and manifest["inputs"]["design"] == prior["design"]
-                    and record["execution_status"] == "completed", "identity or execution")
-        values = subset.replay(root, row, point, op_ac_source=source)
+                    and record["execution_status"] == "completed"
+                    and record["execution_failure_reason"] is manifest["failure_reason"] is None
+                    and record["spec_status"] == "not_assessed", "identity or execution")
+        values, stepped_pair = replay_pair(root, row, point)
+        if stepped_pair:
+            stepped.append({"corner": row["corner"], **stepped_pair})
         dc = values["op"]
         margin = min(dc["sink_mv"], dc["pair_mv"], dc["reference_mv"])
         if dc["physical_status"] != "passed":
@@ -80,6 +116,8 @@ def check(root, tools, experiment, digest):
                                                          if row[field] == bound]}
         ranges[field] = limits
     return {"corners": len(rows), "unique_runs": len(seen), "op_failures": failures,
+            "op_ac_screen_status": report["op_ac_screen_status"], "spec_status": report["spec_status"],
+            "spinit_warnings": len(seen), "dynamic_gmin_completed_pairs": stepped,
             "ranges_including_failed_op": ranges}
 
 

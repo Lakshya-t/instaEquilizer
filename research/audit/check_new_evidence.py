@@ -34,6 +34,8 @@ ANCHOR = "201f4e377fa7beb86a197ccd191f5c6df134dafd55514c98208e9a6e21ea4efc"
 SCREEN = "bridge-v1-8e516c1c1fca4d258358b1f98e2567f1"
 SCREEN_SHA = "a08600375fc3736a215b5c6ad534c4f021ba94b5fa882c9cda69cdda84ba06d0"
 LOCK = Path(__file__).resolve().parents[1] / "pdk-lock.json"
+SPINIT = "Warning: can't find the initialization file spinit.\n"
+DYNAMIC_GMIN = "Note: Starting dynamic gmin stepping\nNote: Dynamic gmin stepping completed\n"
 
 
 def require(ok, message):
@@ -91,7 +93,7 @@ def read_table(path, columns):
     return dict(zip(columns, rows.T, strict=True))
 
 
-def read_run(folder, tool, temperature):
+def read_run(folder, tool, temperature, *, expect_dynamic_gmin=False):
     manifest = json.loads((folder / "manifest.json").read_text())
     require(manifest["run_id"] == folder.name and manifest["execution_status"] == "completed"
             and manifest["exit_code"] == 0 and manifest["tool_sha256"] == tool
@@ -104,8 +106,9 @@ def read_run(folder, tool, temperature):
     log = (folder / "stdout.txt").read_text()
     require(f"TEMP = {temperature:.6f} " in log and log.strip().endswith("ngspice-44.2 done")
             and f"No. of Data Rows : {len(next(iter(data.values())))}\n" in log, "log mismatch")
-    require((folder / "stderr.txt").read_text().strip()
-            == "Warning: can't find the initialization file spinit.", "unexpected diagnostic")
+    expected = SPINIT + (DYNAMIC_GMIN if expect_dynamic_gmin else "")
+    require((folder / "stderr.txt").read_bytes() == expected.encode(),
+            f"{folder.name}: unexpected diagnostic")
     return manifest, data, json.loads((folder / "metrics.json").read_text())
 
 
@@ -185,9 +188,8 @@ def physical(raw, reported, supply, screen=False):
     failed = {k for k, margin in margins.items() if margin < 0.05}
     require(not failed or (screen and failed == {"kn", "kp"}), "headroom")
     require(reported["physical_status"] == ("failed" if failed else "passed"), "OP verdict")
-    if failed:
-        require(set(reported["physical_reasons"]) ==
-                {f"{k}: insufficient VDS-VDSAT" for k in failed}, "failure reason")
+    require(set(reported["physical_reasons"]) ==
+            {f"{k}: insufficient VDS-VDSAT" for k in failed}, "failure reason")
     require(np.max(abs(raw["supply_a"] - current)) < 1e-9, "supply KCL")
     if "time" in raw:
         t = raw["time"]
@@ -197,6 +199,8 @@ def physical(raw, reported, supply, screen=False):
                 np.max(abs(raw["inn_v"] - 1.2 + tone)) <= 1e-6, "tone stimulus")
         avg = np.average((current[1:] + current[:-1]) / 2, weights=np.diff(t))
     else:
+        tolerance = 0.001 * min(raw[key + "_drain_a"].item() for key in devices)
+        require(tolerance > 0, "bank current")
         for side, other in (("p", "n"), ("n", "p")):
             q, k = "q" + side, "k" + side
             d, s = devices[q][1:]
@@ -204,13 +208,13 @@ def physical(raw, reported, supply, screen=False):
                     abs(s - devices["q" + other][2]) <= 1e-5, "OP balance")
             load = raw[q + "_drain_a"]
             require(abs(v - d - load * 360) <= 1e-3 and
-                    abs((v - d) / 360 - load) <= 0.001 * load, "drain balance")
+                    abs((v - d) / 360 - load) <= tolerance, "drain balance")
             delivered = load + raw[q + "_body_a"] + raw[q + "_gate_a"]
             drawn = raw[k + "_drain_a"] + (s - devices["q" + other][2]) / 510
-            require(abs(delivered - drawn) <= 0.001 * load, "source balance")
+            require(abs(delivered - drawn) <= tolerance, "source balance")
         reference = raw["ref_drain_a"] + sum(raw[k + "_gate_a"] for k in ("ref", "kp", "kn"))
         require(abs(v - b - reference * 5400) <= 1e-3 and
-                abs((v - b) / 5400 - reference) <= 0.001 * reference, "bias balance")
+                abs((v - b) / 5400 - reference) <= tolerance, "bias balance")
         avg = current.item()
     watts = supply * avg
     require(abs(watts - reported["supply_power_w"]) < 1e-9, "core power")
@@ -225,7 +229,9 @@ def ac(raw, reported):
     require(np.max(abs(raw["pr"] + 1j * raw["pi_in"] - 0.5)) <= 1e-9 and
             np.max(abs(raw["nr"] + 1j * raw["ni"] + 0.5)) <= 1e-9 and raw["yr"][0] < 0,
             "AC drive or polarity")
-    gain = 10 * np.log10((raw["yr"]**2 + raw["yi"]**2) / abs(vi)**2)
+    ratio = np.hypot(raw["yr"], raw["yi"]) / abs(vi)
+    require(np.isfinite(ratio).all() and (ratio > 0).all(), "zero or invalid AC gain")
+    gain = 20 * np.log10(ratio)
     k = np.argmax(gain)
     require(0 < k < len(f)-1 and sum(gain == gain[k]) == 1, "AC peak")
     results = {"low_frequency_db": gain[0], "peak_hz": f[k], "peak_db": gain[k],
