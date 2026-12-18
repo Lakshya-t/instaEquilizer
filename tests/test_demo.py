@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from zipfile import ZipFile
 
-from research.instaequilizer.demo import _demo_status, run
+from research.instaequilizer.demo import _capture, _demo_status, run
+from research.instaequilizer.spice import EVIDENCE_SCHEMA, EvidenceError, seal
 
 
 class DemoTests(unittest.TestCase):
@@ -34,3 +35,19 @@ class DemoTests(unittest.TestCase):
                  result("tran", "passed"), result("legacy", "failed")]
         self.assertEqual(_demo_status(cases), "expected_outcomes_observed")
         self.assertEqual(_demo_status(cases[:3] + [cases[1]]), "incomplete")
+
+    def test_t25_capture_rejects_historical_synthetic_and_unverified_sources(self):
+        identity = {"fixture": "only tests source classification"}
+        with tempfile.TemporaryDirectory() as temporary:
+            for evidence_class in ("historical", "synthetic_fixture", "unverified"):
+                with self.subTest(evidence_class=evidence_class):
+                    directory = Path(temporary) / evidence_class
+                    directory.mkdir()
+                    for filename in ("deck.cir", "stdout.txt", "stderr.txt"):
+                        (directory / filename).write_text("fixture")
+                    seal(directory, {
+                        "schema": EVIDENCE_SCHEMA, "run_id": directory.name, "analysis": "ctle-ac",
+                        "inputs": {"evidence_class": evidence_class, "pdk": identity},
+                    }, {"measurement_status": "valid", "peak_db": 3})
+                    with self.assertRaisesRegex(EvidenceError, "outside the authenticated live demonstration"):
+                        _capture(directory, "ac", identity, "fresh-demo", None)
