@@ -82,11 +82,13 @@ quit
 
 def _run_measurement(
     root: Path, name: str, deck: str, executable: str, inputs: dict,
-    measure: Callable[[Path], dict],
+    measure: Callable[[Path], dict], *, expected_tool_sha256: str | None = None,
 ) -> tuple[Path, dict]:
-    directory, metadata = execute(root, name, deck, executable, {
+    declared = {
         **inputs, "measurement_protocol_version": 1, "numpy_version": np.__version__,
-    })
+    }
+    directory, metadata = execute(root, name, deck, executable, declared,
+                                  expected_tool_sha256=expected_tool_sha256)
     if metadata["execution_status"] != "completed":
         result = {"measurement_status": "not_run"}
     else:
@@ -97,7 +99,25 @@ def _run_measurement(
             result = {"measurement_status": "invalid", "reason": str(error)}
         else:
             result = {"measurement_status": "valid", **values}
-    seal(directory, metadata, result)
+    sealed = seal(directory, metadata, result)
+    if expected_tool_sha256 is not None:
+        try:
+            actual = verify_evidence(directory)
+            # JSON encodes a declared tuple of vector names as an array.
+            if (json.dumps(actual, sort_keys=True, allow_nan=False) !=
+                    json.dumps(sealed, sort_keys=True, allow_nan=False)
+                    or json.dumps(actual["inputs"], sort_keys=True, allow_nan=False) !=
+                    json.dumps(declared, sort_keys=True, allow_nan=False)
+                    or actual["analysis"] != name
+                    or (directory / "deck.cir").read_bytes() != deck.encode("utf-8")
+                    or actual["tool_sha256"] != expected_tool_sha256
+                    or sha256(Path(executable)) != expected_tool_sha256):
+                raise EvidenceError("measurement evidence differs from the declared live inputs")
+        except (OSError, ValueError) as error:
+            measurement = "invalid" if metadata["execution_status"] == "completed" else "not_run"
+            result = {"measurement_status": measurement, "provenance_status": "invalid", "reason": str(error)}
+        else:
+            result = {**result, "provenance_status": "verified"}
     return directory, {**result, "execution_status": metadata["execution_status"],
                        "execution_failure_reason": metadata["failure_reason"]}
 
@@ -147,12 +167,14 @@ def _thermal_reference(
 
 def _run_noise_pair(
     root: Path, name: str, circuit: str, sweep: NoiseSweep, executable: str, inputs: dict,
-    answer: Callable[[dict, np.ndarray, np.ndarray, np.ndarray], dict] | None = None,
+    answer: Callable[[dict, np.ndarray, np.ndarray, np.ndarray], dict] | None = None, *,
+    expected_tool_sha256: str | None = None,
 ) -> dict:
     inputs = {**inputs, "noise_sweep": asdict(sweep)}
     ac_dir, ac_result = _run_measurement(
         root, f"{name}-ac", ac_deck(circuit, sweep), executable,
         {**inputs, "columns": AC_COLUMNS}, lambda path: _measure_calibration(path, sweep)[0],
+        expected_tool_sha256=expected_tool_sha256,
     )
     ac_record = _report_entry(ac_dir, ac_result)
     if ac_result["measurement_status"] != "valid":
@@ -172,7 +194,7 @@ def _run_noise_pair(
             **inputs, "columns": NOISE_COLUMNS, "noise_psd_units": PSD_UNITS,
             "ac_calibration_run": ac_dir.name,
             "ac_calibration_manifest_sha256": ac_record["manifest_sha256"],
-        }, measure,
+        }, measure, expected_tool_sha256=expected_tool_sha256,
     )
     return {"ac_calibration": ac_record, "noise": _report_entry(noise_dir, noise_result)}
 
@@ -262,6 +284,7 @@ def _verify_ctle_parent(
 
 def _run_hd3(
     root: Path, executable: str, design: ctle.Design, corner: ctle.Corner, model: Path, inputs: dict,
+    *, expected_tool_sha256: str | None = None,
 ) -> dict:
     stop = (SETTLING_PERIODS + 2 * WINDOW_PERIODS) / ctle.NYQUIST
     columns = ctle.tran_columns()
@@ -291,7 +314,7 @@ def _run_hd3(
             root, f"ctle-hd3-{points_per_period}", deck, executable, {
                 **inputs, "columns": columns, "tone_hz": ctle.NYQUIST,
                 "input_differential_v_peak": ctle.AMPLITUDE, "maximum_step_s": step, "stop_s": stop,
-            }, measure,
+            }, measure, expected_tool_sha256=expected_tool_sha256,
         )
         measurements.append(_report_entry(directory, metrics))
     coarse, fine = measurements
