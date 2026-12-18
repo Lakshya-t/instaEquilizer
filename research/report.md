@@ -36,6 +36,8 @@ Two passive matched channel models have 1.647 and 6.020 dB insertion losses at N
 
 The conventional pilot evaluated five proposal methods with seed 4101, the same canonical evaluator, TT nominal and the hot FS corner. The analytical reference incurred four search analyses and measured 4.372338 mW worst-case power. The four stochastic methods incurred 24 search analyses each. Their selected worst-case powers ranged from 4.073815 to 4.130690 mW. The fresh validation of each selection repeated both corners. The ledgers retain all infeasible candidates and distinguish measured evaluations from version probes and cache events. [Pilot measurements and replay](bias-pilot-results.md)
 
+The trained PPO arm used 16 additional training analyses and the same 24 search and four validation analyses as the untrained control. Both arms passed fresh validation. Their worst-corner powers were 4.068727 and 4.109039 mW. The audit replayed policy checkpoints and all 72 electrical analyses. The result has one seed and unequal total costs. [PPO pilot and replay](ppo-pilot-results.md)
+
 ## Variation and release boundary
 
 The deterministic TT control reproduced equal currents. At the original 4 µm paired test geometry, the local-mismatch section produced reproducible seed-dependent differences. The global-process section lacks a model bin at the tested 4 µm by 0.5 µm geometry. A separately registered 5 µm by 0.5 µm probe verified the global section's seed behavior after a complete repeat. Full CTLE statistical variation and yield remain open. [Statistical measurements](statistical-results.md)

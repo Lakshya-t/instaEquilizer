@@ -28,3 +28,4 @@ The ZIP records earlier executions. Use the commands in each protocol to produce
 - The [conventional optimizer pilot](bias-screen-pilot-v1-clean.zip) retains all 120 independently reconciled search and validation analyses. [Results](../bias-pilot-results.md)
 - The [clean hot-corner rerun](bridge-stress-v2-53b5807d6a7d41cd9d4d1f30a20404ea.zip) retains both distortion capture resolutions and the calibrated differential noise result. [Results](../bias-stress-results.md)
 - The [complete supported-geometry statistical repeat](statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9.zip) retains all eight valid device probes, exact seed logs and independent current replay. [Results](../statistical-results.md)
+- The [trained/untrained PPO pilot](ppo-bias-screen-pilot-v1-clean.zip) retains 72 raw analyses, exact checkpoint bytes, training rewards, deployment actions and all cost ledgers. [Results](../ppo-pilot-results.md)
