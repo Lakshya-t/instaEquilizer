@@ -51,7 +51,7 @@ replay outcomes. Its JSON SHA-256 is
 ```sh
 python3 -m zipfile -e \
   research/evidence/bridge-v2-local-mismatch-op-v1-f2f1b82897ba444e8dcccadff70dc641.zip \
-  results/ctle-mismatch-replay
+  results/ctle-mismatch-replay/bridge-v2-local-mismatch-op-v1-f2f1b82897ba444e8dcccadff70dc641
 python3 -m research.audit.check_ctle_mismatch \
   results/ctle-mismatch-replay/bridge-v2-local-mismatch-op-v1-f2f1b82897ba444e8dcccadff70dc641
 ```
