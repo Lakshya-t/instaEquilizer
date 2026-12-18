@@ -23,3 +23,20 @@ The raw-data audit independently recalculated supply power from resistor drops a
 OPENBLAS_NUM_THREADS=1 .venv/bin/python -m research.audit.check_ppo_pilot \
   "$PPO_EVIDENCE"/ppo-bias-screen-pilot-v1-*
 ```
+
+## Matched analysis-cost view
+
+At 24 cumulative analyses, the trained policy had spent 16 analyses on training and eight on its first two deployment candidates. Its best eligible worst-corner power at that point was 4.254069 mW. The untrained policy had evaluated all six of its deployment candidates with the same 24 analyses and had reached 4.109039 mW. The trained arm reached 4.068727 mW at 40 analyses. Each arm subsequently spent four analyses on validation. This single seed illustrates why the training expense affects interpretation of the measured outcome.
+
+![Best feasible OP power with PPO training counted in cumulative attempts](evidence/optimizer-pilot-cost.png)
+
+The dashed analytical trace carries forward the reference measured at four analyses. The plot starts each other trace at its first feasible deployment candidate. Validation is excluded from the horizontal axis and remains itemized in the ledger. [Cost trace CSV](evidence/optimizer-pilot-cost.csv)
+
+The plot script independently verifies the raw data and ledgers before rendering. Reproduce with Matplotlib 3.10.8 from extracted archives.
+
+```sh
+OPENBLAS_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/results/mpl-config" \
+  python3 -m research.plot_optimizer_pilot \
+  results/pilot-replay results/ppo-pilot-replay \
+  results/optimizer-pilot-cost.csv results/optimizer-pilot-cost.png
+```
