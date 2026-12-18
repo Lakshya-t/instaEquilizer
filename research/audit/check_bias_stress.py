@@ -25,14 +25,11 @@ def _point(corner):
     return corner["process"], corner["vdd_v"], corner["temp_c"]
 
 
-def review(root: Path, parent: Path) -> dict:
+def review(root: Path, parent: Path, process: str | None = None) -> dict:
     registration_file = root / "registration.json"
     registration = _json(registration_file)
     registration_sha = sha256(registration_file)
-    report = _json(root / "report.json")
-    require(report["registration_sha256"] == registration_sha
-            and report["experiment_id"] == registration["experiment_id"] == root.name
-            and report["spec_status"] == "not_assessed", "stress registration mismatch")
+    require(registration["experiment_id"] == root.name, "stress registration mismatch")
     require(registration["parent_grid_sha256"] == sha256(parent), "parent grid hash")
     upstream = _json(parent)
     require(upstream["experiment_id"] == registration["parent_grid_id"]
@@ -40,14 +37,28 @@ def review(root: Path, parent: Path) -> dict:
             and upstream["op_ac_screen_status"] == "passed", "incompatible parent grid")
     parents = {_point(row["corner"]): row for row in upstream["runs"]}
     require(len(upstream["runs"]) == len(parents) == len(GRID) and set(parents) == GRID, "parent coverage")
-    selected = [_point(corner) for corner in registration["corners"]]
-    require(selected and len(selected) == len(set(selected)) and set(selected) <= GRID
-            and [_point(row["corner"]) for row in report["corners"]] == selected
-            and registration["max_new_analyses"] == 4 * len(selected), "stress cohort coverage or budget")
+    registered = [_point(corner) for corner in registration["corners"]]
+    require(registered and len(registered) == len(set(registered)) and set(registered) <= GRID
+            and registration["max_new_analyses"] == 4 * len(registered), "stress cohort coverage or budget")
+    folders = {point: root / f"corner-{index:02}" for index, point in enumerate(registered, 1)}
+    report = None
+    if process is None:
+        selected = registered
+        report = _json(root / "report.json")
+        require(report["registration_sha256"] == registration_sha
+                and report["experiment_id"] == root.name and report["spec_status"] == "not_assessed"
+                and [_point(row["corner"]) for row in report["corners"]] == selected,
+                "aggregate does not match the registration")
+        cases = report["corners"]
+    else:
+        require(process in PROCESSES and set(registered) == GRID, "process slices require the full registration")
+        selected = [point for point in registered if point[0] == process]
+        cases = [_json(folders[point] / "result.json") for point in selected]
+        require([_point(case["corner"]) for case in cases] == selected, "incomplete or mismatched process slice")
     samples = []
     artifacts = set()
-    for index, case in enumerate(report["corners"], 1):
-        folder = root / f"corner-{index:02}"
+    for case in cases:
+        folder = folders[_point(case["corner"])]
         require(_json(folder / "result.json") == case, "mismatched per-corner outcome")
         point = _point(case["corner"])
         ancestry = parents[point]
@@ -110,11 +121,15 @@ def review(root: Path, parent: Path) -> dict:
         samples.append({"corner": case["corner"], "status": "valid", "min_margin_v": min(
             item["min_margin_v"] for item in tone), "hd3_replay": fits,
             "noise_replay": noise(raw[spectrum], raw[calibration], metrics[spectrum])})
-    observed = {path.parent for path in root.glob("corner-*/*/manifest.json")}
+    if process is None:
+        observed = {path.parent for path in root.glob("corner-*/*/manifest.json")}
+    else:
+        observed = {path.parent for point in selected for path in folders[point].glob("*/manifest.json")}
     require(artifacts == observed, "unaccounted or missing raw run")
     valid = sum(row["status"] == "valid" for row in samples)
-    require(report["measurement_status"] == ("valid" if valid == len(samples) else "invalid"),
-            "aggregate verdict does not follow per-corner verdicts")
+    if report is not None:
+        require(report["measurement_status"] == ("valid" if valid == len(samples) else "invalid"),
+                "aggregate verdict does not follow per-corner verdicts")
     return {"experiment_id": root.name, "direct_drive_corners": len(samples), "valid_corners": valid,
             "full_direct_drive_grid": set(selected) == GRID, "verified_runs": len(artifacts), "corners": samples}
 
@@ -123,8 +138,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("parent_grid", type=Path)
+    parser.add_argument("--process", choices=PROCESSES, help="replay one completed process slice")
     options = parser.parse_args()
-    print(json.dumps(review(options.root, options.parent_grid), indent=2, allow_nan=False))
+    print(json.dumps(review(options.root, options.parent_grid, options.process), indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
