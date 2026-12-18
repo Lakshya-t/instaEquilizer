@@ -1,0 +1,18 @@
+{
+  "protocol": "nominal-v2-heldout-pulse-replay-v1",
+  "archive_sha256": "0e8e67311769364313c5855a8885fe4faf8785ba5e40583abd5fc609e96998eb",
+  "capture_id": "link-v2-89b12f531f144e969dc042729728073e",
+  "original_result": "receiver-result-f1fe6a5b2e004c20b9e75dbf35d1cdd9.json",
+  "original_result_sha256": "6468979e14083998daa6ce48a02d4f67fa1a437cc6b912a8eb6b28d1638837a0",
+  "scored_symbols_per_block": 16384,
+  "blocks": [
+    {"bit_seed": 731021, "jitter_seed": 832019, "noise_seed": 934001, "offset_v": 0.002},
+    {"bit_seed": 731033, "jitter_seed": 832031, "noise_seed": 934003, "offset_v": -0.002},
+    {"bit_seed": 731041, "jitter_seed": 832033, "noise_seed": 934019, "offset_v": 0.002},
+    {"bit_seed": 731047, "jitter_seed": 832037, "noise_seed": 934021, "offset_v": -0.002},
+    {"bit_seed": 731057, "jitter_seed": 832039, "noise_seed": 934027, "offset_v": 0.002},
+    {"bit_seed": 731069, "jitter_seed": 832043, "noise_seed": 934031, "offset_v": -0.002},
+    {"bit_seed": 731071, "jitter_seed": 832049, "noise_seed": 934057, "offset_v": 0.002},
+    {"bit_seed": 731083, "jitter_seed": 832057, "noise_seed": 934061, "offset_v": -0.002}
+  ]
+}

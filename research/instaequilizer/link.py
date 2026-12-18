@@ -8,7 +8,7 @@ import json
 import re
 import shutil
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from uuid import uuid4
 
@@ -387,7 +387,8 @@ def _qualify(profile: channel.Profile, raw: dict) -> tuple[dict, dict[str, np.nd
             "passive_abcd_witness_max_abs_v_by_step": witness_errors, "planes": details}, pulses
 
 
-def _calibration(pulses: dict[str, np.ndarray]) -> tuple[dict, receiver.Calibration]:
+def calibrate_pulses(pulses: dict[str, np.ndarray]) -> tuple[dict, receiver.Calibration]:
+    """Fit the original linked experiment's phases and one CTLE tap from clean calibration."""
     bits = symbols(CAL_SEED, CAL_COUNT)
     settings = {}
     indices = list(range(len(PHASES_UI)))
@@ -429,7 +430,7 @@ def _score(grid: np.ndarray, bits: np.ndarray, seed: int, phase_index: int,
 
 
 def _receiver_results(pulses: dict[str, np.ndarray], noise_v: float) -> dict:
-    settings, calibration = _calibration(pulses)
+    settings, calibration = calibrate_pulses(pulses)
     results = []
     for bit_seed, jitter_seed, noise_seed, offset in TEST_BLOCKS:
         bits = symbols(bit_seed, TEST_COUNT)
@@ -452,8 +453,23 @@ def _receiver_results(pulses: dict[str, np.ndarray], noise_v: float) -> dict:
     return {"calibration": {"planes": settings, "fit": asdict(calibration)}, "blocks": results}
 
 
-def measure_capture(root: Path) -> dict:
-    """Recompute pulse checks and receiver metrics from sealed capture evidence."""
+@dataclass(frozen=True)
+class PulseModel:
+    qualification: dict
+    pulses: dict[str, np.ndarray]
+
+
+@dataclass(frozen=True)
+class LinkCapture:
+    manual_version: str
+    noise_rms_v: float
+    preregistration_sha256: str
+    capture_sha256: str
+    profiles: dict[str, PulseModel]
+
+
+def read_capture(root: Path) -> LinkCapture:
+    """Verify sealed direct captures and extract pulse kernels with their qualification."""
     prereg = root / "preregistration.json"
     registration = json.loads(prereg.read_text())
     capture_report = root / "capture.json"
@@ -521,22 +537,36 @@ def measure_capture(root: Path) -> dict:
             else:
                 profile_raw[kind, step] = time, values
         if failures:
-            by_profile[name] = {"qualification_status": "not_run", "failed_direct_captures": failures}
+            by_profile[name] = PulseModel(
+                {"qualification_status": "not_run", "failed_direct_captures": failures}, {},
+            )
             continue
-        qualification, pulses = _qualify(profile, profile_raw)
+        by_profile[name] = PulseModel(*_qualify(profile, profile_raw))
+    return LinkCapture(manual_version, noise_rms, prereg_digest, sha256(capture_report), by_profile)
+
+
+def measure_capture(root: Path) -> dict:
+    """Recompute pulse checks and receiver metrics from sealed capture evidence."""
+    capture = read_capture(root)
+    by_profile = {}
+    for name, model in capture.profiles.items():
+        qualification = model.qualification
+        if not model.pulses:
+            by_profile[name] = qualification
+            continue
         try:
-            results = _receiver_results(pulses, noise_rms)
+            results = _receiver_results(model.pulses, capture.noise_rms_v)
         except (ArithmeticError, ValueError) as error:
             by_profile[name] = {**qualification, "receiver_status": "invalid", "receiver_reason": str(error)}
         else:
             status = "valid" if qualification["qualification_status"] == "passed" else "diagnostic_unqualified_pulse_model"
             by_profile[name] = {**qualification, **results, "receiver_status": status}
     result = {"experiment_id": root.name, "protocol": PROTOCOL, "scope": "nominal_spice_pulse_superposition",
-              "spec_status": "not_assessed", "capture_sha256": sha256(capture_report),
-              "preregistration_sha256": prereg_digest, "scoring_source": source_identity(),
+              "spec_status": "not_assessed", "capture_sha256": capture.capture_sha256,
+              "preregistration_sha256": capture.preregistration_sha256, "scoring_source": source_identity(),
               "profiles": by_profile}
-    if manual_version == "v2":
-        result["manual_design_version"] = manual_version
+    if capture.manual_version == "v2":
+        result["manual_design_version"] = capture.manual_version
     return result
 
 
