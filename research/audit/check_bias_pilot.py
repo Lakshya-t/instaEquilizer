@@ -22,7 +22,7 @@ def _close(measured, recorded, unit):
     require(math.isclose(measured, recorded, rel_tol=1e-9, abs_tol=1e-11), unit)
 
 
-def _remeasure(run, kind, design, supply, metrics, columns):
+def _remeasure(run, kind, design, supply, metrics, columns, nyquist_hz):
     raw = read_table(run / "raw.tsv", columns)
     if kind == "op":
         require(len(raw["vdd_v"]) == 1, "expected one operating point")
@@ -44,11 +44,14 @@ def _remeasure(run, kind, design, supply, metrics, columns):
         require(0 < peak < len(gains) - 1, "invalid AC peak")
         _close(gains[peak] - gains[0], metrics["boost_db"], "relative boost")
         _close(frequency[peak], metrics["peak_hz"], "peak frequency")
+        upper = int(frequency.searchsorted(nyquist_hz))
+        require(0 < upper < len(frequency), "Nyquist frequency is outside the AC sweep")
+        fraction = math.log(nyquist_hz / frequency[upper - 1]) / math.log(frequency[upper] / frequency[upper - 1])
+        nyquist = (1 - fraction) * gains[upper - 1] + fraction * gains[upper]
+        _close(nyquist, metrics["nyquist_db"], "gain at Nyquist")
 
 
 def review(directory: Path) -> dict:
-    from research.instaequilizer.spice import verify_evidence
-
     registration = _json(directory / "registration.json")
     report = _json(directory / "report.json")
     plan = _json(REGISTRATION)
@@ -59,8 +62,17 @@ def review(directory: Path) -> dict:
             and report["ledger_sha256"] == sha(ledger), "preregistration or ledger digest mismatch")
     method = report["method"]
     require(method in METHODS and method == registration["method"], "wrong method")
-    rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+    caps = {"search": plan["search_requests"][method], "validation": plan["validation_requests"], "training": 0}
+    return review_ledger(directory, registration, report, plan, caps)
+
+
+def review_ledger(directory: Path, registration: dict, report: dict, plan: dict, caps: dict) -> dict:
+    """Reconcile the shared simulator and ledger format for either pilot."""
+    from research.instaequilizer.spice import verify_evidence
+
+    rows = [json.loads(line) for line in (directory / "ledger.jsonl").read_text().splitlines()]
     header, *events = rows
+    method = report["method"]
     require(header["method"] == method and header["seed"] == plan["seed"]
             and "authenticated_ngspice" in header["evidence_class"], "incorrect ledger header")
     counts = Counter((row["phase"], row["event"]) for row in events)
@@ -112,11 +124,10 @@ def review(directory: Path) -> dict:
             require(outcome[event_key] == int(manifest[manifest_key]), "subprocess count mismatch")
         if outcome["measurement_status"] == "valid":
             _remeasure(run, analysis, inputs["design"], corner["vdd_v"],
-                       outcome["metrics"], inputs["columns"])
+                       outcome["metrics"], inputs["columns"], plan["spec"]["data_rate_bps"] / 2)
     require(all(observed == expected_cases for observed in cases.values()), "candidate coverage mismatch")
-    require(captured == {path.name for path in (directory / "runs").iterdir()}, "orphan run directory")
-    for phase, capacity in (("search", plan["search_requests"][method]),
-                            ("validation", plan["validation_requests"]), ("training", 0)):
+    require(captured == {path.name for path in (directory / "runs").glob("*")}, "orphan run directory")
+    for phase, capacity in caps.items():
         runs = counts[phase, "analysis_result"]
         spent = report["costs"][phase]
         require(counts[phase, "request"] <= capacity
@@ -132,6 +143,7 @@ def review(directory: Path) -> dict:
     selected = (best["receipt"]["assessment"]["worst_objective"] if best is not None else None)
     require(selected == min(candidates, default=None), "reported optimum differs from feasible candidates")
     return {"method": method, "verified_runs": len(captured), "selected_worst_power_w": selected,
+            "training_attempts": counts["training", "analysis_result"],
             "search_attempts": counts["search", "analysis_result"],
             "validation_attempts": counts["validation", "analysis_result"],
             "validation_status": (report["simulator_validation"]["assessment"]["status"]

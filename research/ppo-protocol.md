@@ -140,6 +140,11 @@ for arm in ppo untrained; do
 done
 ```
 
+Audit the two evidence directories with `python3 -m research.audit.check_ppo_pilot results/ppo-pilot/ppo-bias-screen-pilot-v1-*`.
+The checker replays both policy streams, verifies selection and checkpoint
+lineage, reconciles budgets against the simulator manifests, and
+recomputes power and the scored AC metrics from raw tables.
+
 This is a one-seed integration pilot with unequal total simulator budgets
 and identical deployment limits. Select both corners and the search bounds
 from the previously calibrated circuit screen. Report both complete

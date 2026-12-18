@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from research.audit.check_ppo_pilot import replay_policy
 from research.instaequilizer.evaluator import AnalysisOutcome, Evaluator
 from research.instaequilizer.ppo import PPO
 from research.instaequilizer.ppo_pilot import load_pilot, run_policy
@@ -83,6 +84,12 @@ class PPOPilotTests(unittest.TestCase):
                 self.assertAlmostEqual(rewards[index], 1 + 1 / (1 + watts / 0.005))
             self.assertEqual(rewards[1:3], [0.0, -1.0])
             self.assertEqual(json.loads((control_dir / "training.json").read_text()), [])
+            self.assertEqual(replay_policy(trained_dir, {"method": "ppo", **trained}, trained_ledger)["initial"],
+                             replay_policy(control_dir, {"method": "untrained", **control}, control_ledger)["initial"])
+            request = next(row for row in trained_ledger if row["event"] == "request")
+            request["proposal"]["action"][0] = 0.0
+            with self.assertRaisesRegex(ValueError, "proposal did not replay"):
+                replay_policy(trained_dir, {"method": "ppo", **trained}, trained_ledger)
 
             trained_policy = PPO.from_checkpoint((trained_dir / "checkpoint-deployment.json").read_bytes(),
                                                   sampling_seed=config["deployment_seed"])
