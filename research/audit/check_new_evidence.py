@@ -163,7 +163,7 @@ def legacy(raw, reported):
             "supplied_by_sink_w": -ib * tail, "supplied_by_vdd_w": 1.2 * supply}
 
 
-def physical(raw, reported, supply, screen=False):
+def physical(raw, reported, supply, screen=False, *, common_mode=1.2):
     v, b = raw["vdd_v"], raw["bias_v"]
     require(np.allclose(v, supply, rtol=0, atol=1e-9), "VDD")
     devices = {"ref": (b, b, 0)}
@@ -195,8 +195,8 @@ def physical(raw, reported, supply, screen=False):
         t = raw["time"]
         require(t[0] == 0 and abs(t[-1] - reported["duration_s"]) < 1e-15, "transient coverage")
         tone = 0.05 * np.sin(2 * math.pi * 2.5e9 * t)
-        require(np.max(abs(raw["inp_v"] - 1.2 - tone)) <= 1e-6 and
-                np.max(abs(raw["inn_v"] - 1.2 + tone)) <= 1e-6, "tone stimulus")
+        require(np.max(abs(raw["inp_v"] - common_mode - tone)) <= 1e-6 and
+                np.max(abs(raw["inn_v"] - common_mode + tone)) <= 1e-6, "tone stimulus")
         avg = np.average((current[1:] + current[:-1]) / 2, weights=np.diff(t))
     else:
         tolerance = 0.001 * min(raw[key + "_drain_a"].item() for key in devices)

@@ -1,0 +1,59 @@
+{
+  "archive_sha256": "dc37ef8f2863dae7f7b6926bd09b416f2344096b4d139ce03349122dafc2d5ac",
+  "file_sha256": {
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/deck.cir": "2c9546e21f800598e6c7c676d082ab93927e509c61179804721eeb87fe2096fe",
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/manifest.json": "e97617db6c13d0d6c11794e4f9db0e5f80f287b8230869b6687af80b9926ee73",
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/metrics.json": "d28272fac5dd4540c0286c7a722ff26dd181ca44f42680be8b62a4a4b0c6e9ca",
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/raw.tsv": "be00b936fda47ef9ce12dd9a623b06173e946ae1b4604f0f766932f906d12113",
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/stdout.txt": "c4c725d6afc0511e38d83014a61a8a3cd7996c5513d0f25c345f58bc53c5af2e",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/deck.cir": "5d9665b78d40eeaeb11c618be690de406979e42b83d6a02f046b327342de3806",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/manifest.json": "53a6d15305c3428d3dd846d35dcc63ad252e058f88c89b05a7fadcd2915f99d0",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/metrics.json": "fb0e7774fea4aeb32c4a4a9463ecf272c3d735860af459d60f463160aa0e11c1",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/raw.tsv": "2f1d74196a439df812f030bb800fe21486b58a13c57ed18b3a72b0e024c8bbb2",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/stdout.txt": "df659e8283ca57656b9569cdec41a896b8268e52da589431c9279c392870454a",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/deck.cir": "2d4e64223c75c4bcf256d6dfc7d7fd42c5256f4659146f7db72ac9312632c664",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/manifest.json": "0fdda54b1fb4612c50331c3e9d2f2e4725b218b2143d2e2c6636f4155b28ae01",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/metrics.json": "be17b4c019f31287910f058e6d8888c7083db09736f3aa666e47f6b004e788fa",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/raw.tsv": "5b902d8cc8e42b1bafff00b5d330553382024a9e33815d436006c661497aa3d7",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/stdout.txt": "4201d8adbdcbf79656a66e1fa4ac1386fc838a1b800d4f072c4d7cb1a946047c",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/deck.cir": "a54bb9311db02f5d22bde1d3d1a8d2983a456261aabc9a126c2647b0a2355c14",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/manifest.json": "2dae0be694aa92d7901122330514a48d7a5dfb7159ef9e3f40992e55724998e2",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/metrics.json": "7b827876dea627fbfe95e0fd1417214e4191f27e8d1353bfe022f9a8e3ed4018",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/raw.tsv": "f53a26f9312dece4655ae5cda409bfc6260e8596193a57f871f60fc16bbdc175",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/stdout.txt": "1ca320cd409b592b0bcfc33245c79f42efb69eec9391369d796d96a245d6d62f",
+    "corner-01/result.json": "613ce9f85602c9e2e4fa503853308d242abd66401a93725a6077a0627bcefab2",
+    "hot-corner-replay.json": "212fe36936eb85754cb1c79b2f0ff5f3f2478485979d7a6229e5c787f4cb3abb",
+    "registration.json": "9b91c46ae07cdf1c23f31158727907fa8e90b690269cfd621a94b7bb0a83b1ff",
+    "report.json": "3c7fa747a55f92768c0c244d60c6ed4cac9f291d313ccf1dca94b21982edd64d"
+  },
+  "runs": {
+    "corner-01/ctle-hd3-128-12bfe75b4d0b48159580ca10a5d2a40c/manifest.json": {
+      "analysis": "ctle-hd3-128",
+      "execution_status": "completed",
+      "manifest_sha256": "e97617db6c13d0d6c11794e4f9db0e5f80f287b8230869b6687af80b9926ee73",
+      "source_commit": "0eae96cec1803d2491ccff551a08d5d269eeeb6b"
+    },
+    "corner-01/ctle-hd3-256-2b19b18d4ab2467f96dd4541564b56c8/manifest.json": {
+      "analysis": "ctle-hd3-256",
+      "execution_status": "completed",
+      "manifest_sha256": "53a6d15305c3428d3dd846d35dcc63ad252e058f88c89b05a7fadcd2915f99d0",
+      "source_commit": "0eae96cec1803d2491ccff551a08d5d269eeeb6b"
+    },
+    "corner-01/ctle-noise-ac-6a10e65808674018a5122bf66d845364/manifest.json": {
+      "analysis": "ctle-noise-ac",
+      "execution_status": "completed",
+      "manifest_sha256": "0fdda54b1fb4612c50331c3e9d2f2e4725b218b2143d2e2c6636f4155b28ae01",
+      "source_commit": "0eae96cec1803d2491ccff551a08d5d269eeeb6b"
+    },
+    "corner-01/ctle-noise-f127e70a762e4967b09c0684c466c3ab/manifest.json": {
+      "analysis": "ctle-noise",
+      "execution_status": "completed",
+      "manifest_sha256": "2dae0be694aa92d7901122330514a48d7a5dfb7159ef9e3f40992e55724998e2",
+      "source_commit": "0eae96cec1803d2491ccff551a08d5d269eeeb6b"
+    }
+  }
+}
