@@ -78,12 +78,74 @@ behavior checkpoint. The snapshot omits the PCG64 position and
 interrupted rollout state, so exact training replay starts from the seed
 and repeats the same observations, rewards and updates.
 
-The policy issues proposals without performing evaluation or assigning
-circuit rewards. A circuit study still needs a verified real adapter,
-versioned observations, a feasibility-first reward with failure outcomes,
-a frozen training and comparison budget, checkpoint archival and matched
-ablations. Synthetic unit tests do not establish CTLE optimization,
-comparative sample efficiency, circuit quality or generalization.
+The policy issues proposals through the shared evaluator. The circuit
+pilot below defines the observations, reward and workload. The synthetic
+tests establish the policy's behavior on known answers.
+
+## Preregistered real CTLE integration pilot, version 1
+
+Both arms reuse the exact [conventional bias screen configuration](experiments/bias-screen-pilot.json),
+including its authenticated evaluator and adapter, revised-bias search space,
+two OP/AC corners, thresholds and worst-corner bias-inclusive power objective.
+Every run first verifies and remeasures the linked v2 receiver evidence
+under the same model lock. The [PPO registration](experiments/ppo-bias-screen-pilot.json)
+pins the conventional configuration by SHA-256 and declares the following
+budgets.
+
+| Arm | Training requests | Search requests | Fresh validation requests | Maximum OP/AC attempts |
+| --- | ---: | ---: | ---: | ---: |
+| `ppo` | 4 | 6 | 1 | 44 |
+| `untrained` | 0 | 6 | 1 | 28 |
+
+An episode draws one design from a constant scalar observation `[0.0]`.
+Each training transition genuinely terminates, so its critic bootstrap is
+zero. Both arms start with identical zero actor and critic coefficients
+at seed 4101. Train the PPO arm on one four-transition batch drawn at
+that seed. Run one full-batch update of four SGD epochs. Keep the control
+at initialization. Every deployment reloads its archived checkpoint and
+starts PCG64 at seed 4102. The six draws use paired latent Gaussian
+innovations in the same order. The actor means can differ after training.
+Deployment holds all coefficients fixed and uses no feedback, resets
+or refinement.
+
+For a feasible design with worst-corner power $P$ in watts, the terminal
+reward is $1 + 1/(1 + P/(5\,\mathrm{mW}))$. The 5 mW scale is a
+round reference near the existing revised-bias OP/AC powers.
+The positive reward interval preserves strict lower-power ordering.
+An infeasible screen receives 0 and an invalid case receives −1.
+Physical and provenance guards still apply through the evaluator.
+A budget rejection indicates a scheduling error and stops the run.
+Exceptional runner errors retain the interrupted ledger for diagnosis.
+
+Select the lowest measured worst-corner power from feasible deployment
+requests, breaking ties by proposal order. Repeat that precise physical
+design in a fresh validation request. Skip validation when search found
+zero feasible candidates. Training designs never enter deployment
+selection. Record the initial and deployment checkpoint bytes, their
+digests, all training transitions, every proposal and evaluation receipt,
+source and input identities, actual simulator attempts and subprocesses,
+and separate training, search and validation costs in each arm's evidence
+directory. The evaluator's cache applies only within training or search,
+and all validation cases execute fresh.
+
+From a committed checkout, use the pinned Ngspice and SKY130A paths and
+the v2 receiver result identified in the [bias screen instructions](bias-screen-pilot.md).
+
+```sh
+for arm in ppo untrained; do
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m research.instaequilizer.ppo_pilot \
+    --method "$arm" --ngspice "$NGSPICE_EXE" --pdk-root "$SKY130_PDK_ROOT" \
+    --receiver-report "$RECEIVER_REPORT" --receiver-sha256 "$RECEIVER_SHA256" \
+    --output results/ppo-pilot
+done
+```
+
+This is a one-seed integration pilot with unequal total simulator budgets
+and identical deployment limits. Select both corners and the search bounds
+from the previously calibrated circuit screen. Report both complete
+arms and their costs, including any infeasible and invalid requests.
+The broader G6 comparison requires a separately preregistered equal-cost,
+multi-seed study for algorithm ranking or generalization.
 
 References for the clipped surrogate, GAE and the tanh change of variables
 are PPO Eq. (7), GAE Eq. (16) and SAC Supplement Appendix C Eq. (21),

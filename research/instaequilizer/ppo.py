@@ -169,6 +169,39 @@ class PPO:
     def checkpoint_sha256(self) -> str:
         return self._checkpoint_sha256
 
+    @classmethod
+    def from_checkpoint(cls, checkpoint: bytes, *, sampling_seed: int) -> PPO:
+        """Load canonical parameters and start a fresh, explicitly seeded sample stream.
+
+        The sampling seed is separate from the original policy seed, which remains
+        in its checkpoint and proposal metadata. This does not resume a rollout.
+        """
+        if type(sampling_seed) is not int or sampling_seed < 0:
+            raise ValueError("sampling_seed must be a nonnegative integer")
+        if type(checkpoint) is not bytes:
+            raise ValueError("checkpoint must be canonical JSON bytes")
+        try:
+            snapshot = json.loads(checkpoint)
+            if snapshot["version"] != _VERSION or snapshot["numpy_version"] != np.__version__:
+                raise ValueError("checkpoint version does not match this installation")
+            policy = cls(snapshot["observations"], snapshot["actions"], snapshot["seed"],
+                         config=PPOConfig(**snapshot["config"]))
+            actor = _numbers(snapshot["actor"], "actor coefficients")
+            critic = _numbers(snapshot["critic"], "critic coefficients")
+            updates = snapshot["updates"]
+            if actor.shape != policy._actor.shape or critic.shape != policy._critic.shape:
+                raise ValueError("checkpoint parameters do not match policy dimensions")
+            if type(updates) is not int or updates < 0:
+                raise ValueError("checkpoint updates must be a nonnegative integer")
+            policy._actor, policy._critic, policy._updates = actor, critic, updates
+            policy._record_checkpoint()
+        except (KeyError, TypeError, ValueError, OverflowError) as error:
+            raise ValueError(f"invalid PPO checkpoint: {error}") from error
+        if policy.checkpoint_bytes != checkpoint:
+            raise ValueError("PPO checkpoint has noncanonical bytes")
+        policy._rng = np.random.Generator(np.random.PCG64(sampling_seed))
+        return policy
+
     def _features(self, observations: ArrayLike, shape: tuple[int, ...]) -> FloatArray:
         values = _numbers(observations, "observations")
         if values.shape != (*shape, self._observations):

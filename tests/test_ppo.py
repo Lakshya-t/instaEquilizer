@@ -112,6 +112,23 @@ class PPOMathTests(unittest.TestCase):
 
 
 class PPOPolicyTests(unittest.TestCase):
+    def test_checkpoint_loads_policy_and_reseeds_without_resuming_rollout(self):
+        policy = PPO(1, 1, 2201)
+        policy.update([known_transition(policy, -1)])
+        checkpoint = policy.checkpoint_bytes
+        a = PPO.from_checkpoint(checkpoint, sampling_seed=2222)
+        b = PPO.from_checkpoint(checkpoint, sampling_seed=2222)
+        self.assertEqual(a.checkpoint_bytes, checkpoint)
+        self.assertEqual(a.mean_action((-1,)), policy.mean_action((-1,)))
+        self.assertEqual(a.sample((-1,)), b.sample((-1,)))
+        self.assertNotEqual(a.sample((-1,)), policy.sample((-1,)))
+        for invalid in (b"null", checkpoint + b"\n", checkpoint.replace(b'"updates":1', b'"updates":true'),
+                        checkpoint.replace(b'"version":"', b'"version":"bad-')):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                PPO.from_checkpoint(invalid, sampling_seed=2222)
+        with self.assertRaises(ValueError):
+            PPO.from_checkpoint(checkpoint, sampling_seed=True)
+
     def test_seeded_actions_and_updates_replay_without_global_rng(self):
         a, b, c = PPO(1, 1, 2201), PPO(1, 1, 2201), PPO(1, 1, 2202)
         self.assertEqual(a.mean_action((-1.0,)), (0.5,))

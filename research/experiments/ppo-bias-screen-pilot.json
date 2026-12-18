@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "ppo-bias-screen-pilot-v1",
+  "scope": "two_corner_op_ac_software_integration",
+  "baseline_config_sha256": "0a2281a3bf17b347cf7e8f30c98c1439c84b5bfed517fc0bd536c297322915a4",
+  "deployment_seed": 4102,
+  "observation": [0.0],
+  "policy": {
+    "stddev": 0.55,
+    "discount": 0.99,
+    "trace_decay": 0.95,
+    "clip": 0.2,
+    "actor_rate": 0.25,
+    "critic_rate": 0.25,
+    "epochs": 4
+  },
+  "reward_version": "feasible-worst-power-v1",
+  "power_scale_w": 0.005,
+  "training_requests": {"ppo": 4, "untrained": 0},
+  "search_requests": 6,
+  "validation_requests": 1
+}
