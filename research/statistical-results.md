@@ -43,3 +43,18 @@ operating points. [SHA-256 index](evidence/statistical-model-support-v1-8d08d0ac
 The [supported-geometry preregistration](statistical-protocol-v2.md) ran from clean commit `9cdbd69`. All four TT operating points were valid with equal currents of about 97.981100 µA. Three of the four MC runs measured valid operating points. Seed 104729 measured about 98.470562 µA per device and its repeat produced a byte-identical raw table. Seed 169087 measured about 110.451713 µA per device. Seed 130363 timed out at the registered 60 s limit. The incomplete seed set leaves the global-process verdict unverified under the registered rule.
 
 The [first v2 archive](evidence/statistical-model-support-v2-0acf07dd263949ba919dddd37fd301e3.zip) preserves all eight executions and their logs, including the timeout. SHA-256 `84b0ec6e3398c2f96f8c41205e13f1872e365c9648f728d9bcc6022e55cb3491`. A repeat of the entire schedule can test whether the timeout recurs. The original outcome remains part of the evidence. [SHA-256 index](evidence/statistical-model-support-v2-0acf07dd263949ba919dddd37fd301e3-index.json)
+
+### Clean repeat of the complete v2 schedule
+
+The repeat used `0eae96c` and the same eight cases, seeds, 60 s timeout, executable and model lock. All eight runs completed. The deterministic TT pair means stayed at 97.981100 µA. MC pair means for the three distinct seeds were 98.470562, 95.918193 and 110.451713 µA. The global seed range was 14.533520 µA, both devices remained equal within the preregistered 1 pA bound, and the repeated seed gave the same raw bytes. The independent Decimal replay rechecked the seed witnesses, geometry, switches, raw currents and manifest hashes.
+
+This repeat verifies global-process seed behavior for the 5 µm paired fixture. It retains the first cohort's timeout and the 4 µm model-bin failure. Applying global process variation to the CTLE with its original device geometry remains unresolved.
+
+[Repeat archive](evidence/statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9.zip) · [SHA-256 index](evidence/statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9-index.json)
+
+```sh
+python3 -m zipfile -e research/evidence/statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9.zip \
+  results/statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9
+python3 -m research.audit.check_statistical_repeat \
+  results/statistical-model-support-v2-405b9c00fb3d443189f06c3c9df250a9
+```

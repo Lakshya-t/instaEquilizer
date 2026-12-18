@@ -34,7 +34,7 @@ PY
 
 ## Statistical model sections for G7
 
-The official library also ships mismatch and process-statistical sections. The source inspection below establishes which switches and model files those sections use. Simulator behavior and statistical coverage remain unverified for G7. [Pinned SkyWater library entry point](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/1232782c1b9fab3aacda74d67ce7c92bf7da8105/models/sky130.lib.spice)
+The official library also ships mismatch and process-statistical sections. The source inspection below establishes which switches and model files those sections use. Paired-device probes verified local mismatch at 4 µm width and global-process seed behavior at 5 µm width. Full CTLE statistical coverage remains open. [Results](statistical-results.md) [Pinned SkyWater library entry point](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/blob/1232782c1b9fab3aacda74d67ce7c92bf7da8105/models/sky130.lib.spice)
 
 | Section | `mc_mm_switch` | `mc_pr_switch` | Source behavior |
 | --- | ---: | ---: | --- |
