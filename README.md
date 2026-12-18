@@ -33,3 +33,4 @@ Increasing the input common mode to 1.30 V cleared the OP compliance guard at al
 - [Automated verification map](research/verification.md)
 - [Five-method optimization pilot](research/bias-pilot-results.md)
 - [Device variation probes](research/statistical-results.md)
+- [Interim technical report](research/report.md)
