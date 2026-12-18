@@ -1,0 +1,104 @@
+{
+  "archive_sha256": "84b0ec6e3398c2f96f8c41205e13f1872e365c9648f728d9bcc6022e55cb3491",
+  "file_sha256": {
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/deck.cir": "b9cd23a4cbb189c5d0c2d767bc00344051c3bb00c3e65164be425f93aedd0f6a",
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/manifest.json": "1810062a873354cc3fd2e0093a63b6cf95a212c4799149baea0c9dbebd00df77",
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/metrics.json": "0e40775ee3e2e4ce83daf43f567db4153d85835a4bd65a859140092d932dafca",
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/deck.cir": "22bbd799dcda3c1cf1d950bad59c2b24daed69a950536c7dea0d83fe8676bb3f",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/manifest.json": "3d3ed49b2f2636ed1bc833c547ad367373dc51329dea29bb6d9e02b066661bc3",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/metrics.json": "772897fbe6b5bfce99af8ad47e1db589dbacb39ecdd2cde0d6f3502e6ee2fccb",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/raw.tsv": "cfd5afb5edf37471b2087b608d25459346c6a0206f280fc71e6eee3fe8804cff",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/stdout.txt": "8ada981e13b6f8df9fd46870619f9cc7d63651ee61f441d61761f0c5245f0cb5",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/deck.cir": "0b0af109099a8df71c6f18fab1ae9aa501ba30802aaca3b8a55f0a024f590197",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/manifest.json": "9a05c96a1a65801302e3aa5a34a04df80761f4b23e42cbf78ea55c96d87028b6",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/metrics.json": "9c985d1bb7e0a0c092a35cb69d858f7da54cdb7f68a70108ad9307f6d3cada0e",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/raw.tsv": "1b6d2e9f3dacb0769073e6289620c5d0f37fc9caad6855aec400fb3253df9bb7",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/stdout.txt": "635fed8035f0c2290acf33532f8d93b4b670690fb67e81c42b708860da9095fa",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/deck.cir": "c972d832c0ce9f1414681e2286b708d88c1e34d9b3cd499b6abda444a5f47913",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/manifest.json": "be6d9109e4a6e6d3e34d7a7e2a5b3333a62ee9fc7b5b901c0ef33e9595303746",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/metrics.json": "faf476e7fffdec5431994d0317574066cd517a05eeb8af8fbe6ce51028bed581",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/raw.tsv": "03d79bb2a5582b763bb3219e8fcb99ec7b55925d39f2ee2bea784d2bf1447641",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/stdout.txt": "f7fe86f74eecac54dc52aa63cc83daa5dd9a180148501b4b6b73543e312ff7fd",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/deck.cir": "5f2cc8f17c54d71e8cfb37d4fddae6d922d422f9d0f29c0326de3995ffe16297",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/manifest.json": "386e54edc336cf004f3778f63f66ba6b6b0dbacca3301d081a707f6aa7b2247e",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/metrics.json": "772897fbe6b5bfce99af8ad47e1db589dbacb39ecdd2cde0d6f3502e6ee2fccb",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/raw.tsv": "cfd5afb5edf37471b2087b608d25459346c6a0206f280fc71e6eee3fe8804cff",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/stdout.txt": "677485b03b4052d69b2803c5f0f85d1a4135c87bd8f17414193d29a740873df6",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/deck.cir": "22bbd799dcda3c1cf1d950bad59c2b24daed69a950536c7dea0d83fe8676bb3f",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/manifest.json": "611151dfe1e679e870dacf535d47c8ed9a7f1ca1a5c98c5e0bff217830eb64b8",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/metrics.json": "772897fbe6b5bfce99af8ad47e1db589dbacb39ecdd2cde0d6f3502e6ee2fccb",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/raw.tsv": "cfd5afb5edf37471b2087b608d25459346c6a0206f280fc71e6eee3fe8804cff",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/stdout.txt": "8ada981e13b6f8df9fd46870619f9cc7d63651ee61f441d61761f0c5245f0cb5",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/deck.cir": "de1b8fbc4ff59687ef611a7d4feb75436e224a669c1508906361d38a639bde3a",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/manifest.json": "1d872d0023451b937b92d67106b5df22ed05234e2e1aad9074af87f5a5aad4e7",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/metrics.json": "772897fbe6b5bfce99af8ad47e1db589dbacb39ecdd2cde0d6f3502e6ee2fccb",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/raw.tsv": "cfd5afb5edf37471b2087b608d25459346c6a0206f280fc71e6eee3fe8804cff",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/stdout.txt": "32c9ea1b5a910af6bb447c3c1b1184605b0e9352f7bbd3a4074c44dab463d1da",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/deck.cir": "c972d832c0ce9f1414681e2286b708d88c1e34d9b3cd499b6abda444a5f47913",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/manifest.json": "e1c8218fe0a714080a79b83de3bf5917b17587b14ea54dc63302720530b7c58d",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/metrics.json": "faf476e7fffdec5431994d0317574066cd517a05eeb8af8fbe6ce51028bed581",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/raw.tsv": "03d79bb2a5582b763bb3219e8fcb99ec7b55925d39f2ee2bea784d2bf1447641",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/stderr.txt": "6b9417e54d22787e22d0296a3607cf87d0271499f80d92a1b6dfef1a7b88ef5c",
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/stdout.txt": "f7fe86f74eecac54dc52aa63cc83daa5dd9a180148501b4b6b73543e312ff7fd",
+    "statistical-protocol-v2.md": "a675e8895d6e4899a471cf0be4ace27e34e46e1038d4557df6655772d0dfa6c2",
+    "summary.json": "766c07b106e53597412d2cb05684e76d9fea1295c0df0e0a83e22a2ee7ff50e1"
+  },
+  "runs": {
+    "paired-nfet-59a43f91f43e4271969af0186b212ad7/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "failed",
+      "manifest_sha256": "1810062a873354cc3fd2e0093a63b6cf95a212c4799149baea0c9dbebd00df77",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-685b0fa1281841fd9efb7734a1638ea9/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "3d3ed49b2f2636ed1bc833c547ad367373dc51329dea29bb6d9e02b066661bc3",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-75a383418ff14689b0a9f4361c5778b0/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "9a05c96a1a65801302e3aa5a34a04df80761f4b23e42cbf78ea55c96d87028b6",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-998ff86fc03e44e99101fd3f4aab6365/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "be6d9109e4a6e6d3e34d7a7e2a5b3333a62ee9fc7b5b901c0ef33e9595303746",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-bb92971d864842888fa897f08ff8e648/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "386e54edc336cf004f3778f63f66ba6b6b0dbacca3301d081a707f6aa7b2247e",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-dd7c7d61c71a4a228882232ebbd43155/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "611151dfe1e679e870dacf535d47c8ed9a7f1ca1a5c98c5e0bff217830eb64b8",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-e685ce2f73bf4c029084cbdca3b188ef/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "1d872d0023451b937b92d67106b5df22ed05234e2e1aad9074af87f5a5aad4e7",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    },
+    "paired-nfet-f0cf4579153147d0b2deceaadd288f5b/manifest.json": {
+      "analysis": "paired-nfet",
+      "execution_status": "completed",
+      "manifest_sha256": "e1c8218fe0a714080a79b83de3bf5917b17587b14ea54dc63302720530b7c58d",
+      "source_commit": "9cdbd69d7163202dd92da1bb21a64592af5dbe67"
+    }
+  }
+}

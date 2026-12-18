@@ -37,3 +37,9 @@ The archive includes the probe and PDK verification code plus the shared
 executor imported from `2a1d24b`. The replay checked all 12 manifest
 inventories and recalculated the criteria from the eight available raw
 operating points. [SHA-256 index](evidence/statistical-model-support-v1-8d08d0acdd9a453892b0c7e9f4cc8b99-index.json)
+
+## V2 at W = 5 µm and L = 0.5 µm
+
+The [supported-geometry preregistration](statistical-protocol-v2.md) ran from clean commit `9cdbd69`. All four TT operating points were valid with equal currents of about 97.981100 µA. Three of the four MC runs measured valid operating points. Seed 104729 measured about 98.470562 µA per device and its repeat produced a byte-identical raw table. Seed 169087 measured about 110.451713 µA per device. Seed 130363 timed out at the registered 60 s limit. The incomplete seed set leaves the global-process verdict unverified under the registered rule.
+
+The [first v2 archive](evidence/statistical-model-support-v2-0acf07dd263949ba919dddd37fd301e3.zip) preserves all eight executions and their logs, including the timeout. SHA-256 `84b0ec6e3398c2f96f8c41205e13f1872e365c9648f728d9bcc6022e55cb3491`. A repeat of the entire schedule can test whether the timeout recurs. The original outcome remains part of the evidence. [SHA-256 index](evidence/statistical-model-support-v2-0acf07dd263949ba919dddd37fd301e3-index.json)
